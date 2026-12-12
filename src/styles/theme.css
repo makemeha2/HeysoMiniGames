@@ -96,9 +96,10 @@ button {
     opacity 0.12s ease;
 }
 
+/* 흰 글자는 진분홍 위에서 잘 안 읽혀서(약 2.8:1), 연분홍 바탕에 진한 글자(약 5.1:1)로 쓴다 */
 .btn--primary {
-  background: var(--pink-deep);
-  color: var(--paper);
+  background: var(--pink);
+  color: var(--ink);
   box-shadow: 0 5px 0 var(--ink);
 }
 
@@ -124,6 +125,13 @@ button {
 .btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+/* ── 오류 안내 화면 ─────────────────────────── */
+.error-page {
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
 }
 
 /* ── 홈 화면 ───────────────────────────────── */

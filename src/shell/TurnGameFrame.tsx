@@ -12,9 +12,10 @@ type OpenDialog = 'resign' | 'newGame' | 'rules' | null;
 
 const RESULT_DELAY_MS = 1500;
 
+// 기권은 지금 차례인 사람이 하므로, 다른 사람이 실수로 누르지 않게 그 이름을 부른다.
 const CONFIRMS = {
-  resign: { message: '정말 기권할까요? 기권하면 진 걸로 기록돼요.', yes: '기권할게요' },
-  newGame: { message: '새 판을 시작할까요? 지금 판은 기록되지 않아요.', yes: '새 판 시작' },
+  resign: { message: (name: string) => `${name}, 정말 기권할까요? 기권하면 진 걸로 기록돼요.`, yes: '기권할게요' },
+  newGame: { message: () => '새 판을 시작할까요? 지금 판은 기록되지 않아요.', yes: '새 판 시작' },
 } as const;
 
 /** 예/아니요 확인 창. 열려 있는 동안만 그린다. 어느 쪽을 골라도(또는 Esc) close 이벤트로 닫힌다. */
@@ -210,7 +211,7 @@ export function TurnGameFrame({
       {(dialog === 'resign' || dialog === 'newGame') && (
         <ConfirmDialog
           key={dialog}
-          message={CONFIRMS[dialog].message}
+          message={CONFIRMS[dialog].message(players[game.current].name)}
           yes={CONFIRMS[dialog].yes}
           onYes={dialog === 'resign' ? game.resign : game.newGame}
           onClose={close}

@@ -23,19 +23,37 @@ export interface TurnGame<S, M> {
   newGame(): void;
 }
 
+function isPairSave(save: SavedTurnGame | undefined, id0: string, id1: string): save is SavedTurnGame {
+  return save !== undefined && save.playerIds[0] === id0 && save.playerIds[1] === id1;
+}
+
 // 저장된 판이 지금 고른 두 사람(같은 순서)의 것이면 이어서 하고, 아니면 새 판.
+// 그 판의 상태가 올바르지 않으면(깨졌거나 옛 모양) 새 판으로 시작하고, 저장은 버리라고 알린다.
 function restoreSession<S, M>(
   data: AppData,
   gameId: string,
   rules: TurnBasedRules<S, M>,
   id0: string,
   id1: string,
-): TurnSession<S> {
+): { session: TurnSession<S>; discardSave: boolean } {
   const saved = data.saves[gameId];
-  if (saved && saved.playerIds[0] === id0 && saved.playerIds[1] === id1 && saved.history.length > 0) {
-    return { history: saved.history as S[], resignedBy: saved.resignedBy, recorded: false };
+  if (isPairSave(saved, id0, id1) && saved.history.length > 0) {
+    const { isValidState } = rules;
+    if (isValidState && !saved.history.every((s) => isValidState(s))) {
+      return { session: createSession(rules), discardSave: true };
+    }
+    return {
+      session: { history: saved.history as S[], resignedBy: saved.resignedBy, recorded: false },
+      discardSave: false,
+    };
   }
-  return createSession(rules);
+  return { session: createSession(rules), discardSave: false };
+}
+
+function withoutSave(d: AppData, gameId: string): AppData {
+  const saves = { ...d.saves };
+  delete saves[gameId];
+  return { ...d, saves };
 }
 
 /**
@@ -67,8 +85,15 @@ export function useTurnGame<S, M>({
   });
 
   const reducer = useMemo(() => turnReducer(rules, allowUndo), [rules, allowUndo]);
-  const [initial] = useState(() => restoreSession(data, gameId, rules, id0, id1));
+  const [restored] = useState(() => restoreSession(data, gameId, rules, id0, id1));
+  const initial = restored.session;
   const [session, dispatch] = useReducer(reducer, initial);
+
+  // 이어서 할 수 없는 저장은 지운다. 그대로 두면 다음에도 같은 판을 이어서 하려 한다.
+  useEffect(() => {
+    if (!restored.discardSave) return;
+    update((d) => (isPairSave(d.saves[gameId], id0, id1) ? withoutSave(d, gameId) : d));
+  }, [restored, gameId, id0, id1, update]);
 
   // dispatch는 비동기라서, play()가 바로 결과를 알 수 있도록 최신 세션을 따로 들고 있는다.
   // 모든 행동이 send를 거치므로 리듀서 상태와 항상 같은 값이다.
@@ -96,7 +121,8 @@ export function useTurnGame<S, M>({
   }, [session, gameId, id0, id1, update, send]);
 
   // 세션이 바뀔 때마다 저장한다. 끝난 판이나 아직 수가 없는 판은 저장을 지운다.
-  // 마운트 직후의 세션은 건너뛴다: 다른 사람들의 저장을 새 판이 바로 지우지 않게.
+  // 다른 사람들의 저장은 지우지 않는다: 이 두 사람이 수를 두어 자기 저장을 쓸 때까지 그대로 둔다.
+  // 마운트 직후의 세션은 건너뛴다.
   useEffect(() => {
     if (session === initial) return;
     const keep = session.history.length > 1 && sessionOutcome(rulesRef.current, session) === null;
@@ -109,10 +135,7 @@ export function useTurnGame<S, M>({
         };
         return { ...d, saves: { ...d.saves, [gameId]: save } };
       }
-      if (!(gameId in d.saves)) return d;
-      const saves = { ...d.saves };
-      delete saves[gameId];
-      return { ...d, saves };
+      return isPairSave(d.saves[gameId], id0, id1) ? withoutSave(d, gameId) : d;
     });
   }, [session, initial, gameId, id0, id1, update]);
 

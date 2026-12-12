@@ -125,11 +125,16 @@ function audioContext(): AudioContext | null {
   return shared;
 }
 
-// sound=false면 AudioContext를 만들지 않는다
+// sound=false면 AudioContext를 만들지 않는다.
+// 소리는 덤이다: 닫힌 컨텍스트는 건너뛰고, 소리를 내다 오류가 나도 화면으로 번지지 않게 삼킨다.
 export function playSound(name: SoundName, settings: Settings, set: SoundSet = pigSynthSet): void {
   if (!settings.sound) return;
   const ctx = audioContext();
-  if (!ctx) return;
+  if (!ctx || ctx.state === 'closed') return;
   if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-  set.play(ctx, name, settings.volume);
+  try {
+    set.play(ctx, name, settings.volume);
+  } catch {
+    // 소리 없이 계속한다
+  }
 }

@@ -1,3 +1,4 @@
+import { MAX_NAME } from './profileLimits';
 import type { Profile } from './types';
 
 export const STORAGE_KEY = 'heyso.data';
@@ -50,12 +51,22 @@ function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
 
+// 색은 화면 스타일에 그대로 들어가므로 #RRGGBB만 받는다(url(...) 같은 값을 막는다).
+const COLOR = /^#[0-9a-fA-F]{6}$/;
+
+function isProfileName(v: unknown): v is string {
+  if (typeof v !== 'string') return false;
+  const length = [...v.trim()].length; // 글자 수는 코드 포인트로 센다
+  return length >= 1 && length <= MAX_NAME;
+}
+
 function isProfile(v: unknown): v is Profile {
   return (
     isRecord(v) &&
     typeof v.id === 'string' &&
-    typeof v.name === 'string' &&
-    typeof v.color === 'string'
+    isProfileName(v.name) &&
+    typeof v.color === 'string' &&
+    COLOR.test(v.color)
   );
 }
 

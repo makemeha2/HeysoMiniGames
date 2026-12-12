@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppDataProvider } from '../../core/AppDataContext';
+import { STORAGE_KEY } from '../../core/storage';
 import { getGames } from '../../core/registry';
 import type { Profile } from '../../core/types';
 import gomoku from './index';
@@ -31,6 +32,23 @@ beforeEach(() => {
 });
 
 describe('오목 화면', () => {
+  it('저장된 판의 모양이 깨졌거나 옛것이면 오류 없이 새 판으로 시작하고 저장을 지운다', () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        profiles: [MOM, KID],
+        stats: {},
+        saves: { gomoku: { playerIds: ['a', 'b'], history: [{ cells: [], turn: 0 }, { cells: [3], turn: 1 }], resignedBy: null } },
+      }),
+    );
+    expect(() => setup()).not.toThrow();
+    expect(screen.getAllByRole('button', { name: /^\d+행 \d+열$/ })).toHaveLength(225);
+    expect(playerItem('엄마')).toHaveAttribute('aria-current', 'true');
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!) as { saves: Record<string, unknown> };
+    expect(saved.saves.gomoku).toBeUndefined();
+  });
+
   it('빈 칸 클릭 시 검은 돼지가 놓이고 차례가 백으로', async () => {
     const { user } = setup();
     expect(screen.getAllByRole('button', { name: /^\d+행 \d+열/ })).toHaveLength(225);

@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { AppDataProvider } from './core/AppDataContext';
+import { ErrorBoundary } from './shell/ErrorBoundary';
 import { GamePage } from './shell/GamePage';
 import { HomePage } from './shell/HomePage';
 import { SettingsPage } from './shell/SettingsPage';
@@ -25,9 +26,11 @@ function Shell() {
 
 export default function App() {
   return (
-    <AppDataProvider>
-      <UpdatePrompt />
-      <Shell />
-    </AppDataProvider>
+    <ErrorBoundary>
+      <AppDataProvider>
+        <UpdatePrompt />
+        <Shell />
+      </AppDataProvider>
+    </ErrorBoundary>
   );
 }

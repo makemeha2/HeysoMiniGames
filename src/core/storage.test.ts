@@ -80,6 +80,24 @@ describe('storage', () => {
     expect(exportData(d)).toContain('\n  "version": 1');
   });
 
+  it('프로필 색은 #RRGGBB만, 이름은 앞뒤 공백을 빼고 1~8글자만 받는다(아니면 파일 전체가 오류)', () => {
+    const d = defaultData();
+    const withFirst = (p: Partial<(typeof d.profiles)[0]>) =>
+      exportData({ ...d, profiles: [{ ...d.profiles[0], ...p }, d.profiles[1]] });
+
+    for (const color of ['url(https://example.com/x.png)', 'red', '#FFF', '#E5779F;x', '#GGGGGG', '']) {
+      expect(() => importData(withFirst({ color }))).toThrow('올바른 기록 파일이 아니에요');
+    }
+    for (const name of ['', '   ', '아홉글자짜리이름요', 'abcdefghi']) {
+      expect(() => importData(withFirst({ name }))).toThrow('올바른 기록 파일이 아니에요');
+    }
+    // 글자 수는 코드 포인트로 센다: 이모지 8개(UTF-16으로는 16)는 된다
+    expect(importData(withFirst({ name: '🐷🐷🐷🐷🐷🐷🐷🐷', color: '#7fb8d8' })).profiles[0].name).toBe('🐷🐷🐷🐷🐷🐷🐷🐷');
+    expect(importData(withFirst({ name: ' 여덟글자짜리임 ' })).profiles[0].name).toBe(' 여덟글자짜리임 ');
+    // 저장소에서 읽을 때도 같은 규칙: 깨진 것으로 보고 기본값
+    expect(parseData(withFirst({ color: 'url(x)' })).wasInvalid).toBe(true);
+  });
+
   it("importData('[]')는 오류", () => {
     expect(() => importData('[]')).toThrow('올바른 기록 파일이 아니에요');
     expect(() => importData('not json')).toThrow('올바른 기록 파일이 아니에요');

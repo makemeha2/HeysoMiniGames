@@ -68,6 +68,29 @@ describe('playSound', () => {
     expect(ctx.resume).toHaveBeenCalled();
   });
 
+  it('set.play가 오류를 던져도 playSound 밖으로 나오지 않는다', async () => {
+    const { playSound } = await loadSound();
+    const set = fakeSet();
+    set.play.mockImplementation(() => {
+      throw new Error('오디오 고장');
+    });
+    expect(() => playSound('win', on, set)).not.toThrow();
+    expect(set.play).toHaveBeenCalledTimes(1);
+  });
+
+  it('닫힌(closed) AudioContext로는 소리를 내지 않는다', async () => {
+    ctor.mockImplementation(function (this: { state: string; resume: () => Promise<void> }) {
+      this.state = 'closed';
+      this.resume = vi.fn(() => Promise.resolve());
+    });
+    const { playSound } = await loadSound();
+    const set = fakeSet();
+    expect(() => playSound('place', on, set)).not.toThrow();
+    expect(set.play).not.toHaveBeenCalled();
+    const ctx = ctor.mock.instances[0] as { resume: ReturnType<typeof vi.fn> };
+    expect(ctx.resume).not.toHaveBeenCalled();
+  });
+
   it('AudioContext가 없는 환경에서는 조용히 아무것도 하지 않는다', async () => {
     vi.stubGlobal('AudioContext', undefined);
     const { playSound } = await loadSound();

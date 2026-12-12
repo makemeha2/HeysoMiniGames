@@ -77,7 +77,7 @@ describe('TurnGameFrame', () => {
     // 취소하면 호출 안 됨
     await user.click(screen.getByRole('button', { name: '기권' }));
     const ask = screen.getByRole('dialog');
-    expect(ask).toHaveTextContent('정말 기권할까요? 기권하면 진 걸로 기록돼요.');
+    expect(ask).toHaveTextContent('엄마, 정말 기권할까요? 기권하면 진 걸로 기록돼요.');
     await user.click(within(ask).getByRole('button', { name: '아니요' }));
     expect(game.resign).not.toHaveBeenCalled();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -86,6 +86,12 @@ describe('TurnGameFrame', () => {
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '기권할게요' }));
     expect(game.resign).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('기권 확인 창은 지금 차례인 사람의 이름을 부른다', async () => {
+    const { user } = setup({ current: 1 });
+    await user.click(screen.getByRole('button', { name: '기권' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('아이, 정말 기권할까요? 기권하면 진 걸로 기록돼요.');
   });
 
   it('새 판은 확인 후 game.newGame 호출', async () => {

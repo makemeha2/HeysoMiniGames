@@ -1,7 +1,8 @@
 import type { Outcome } from './types';
+import { MAX_NAME } from './profileLimits';
 import type { AppData, WLD } from './storage';
 
-export const MAX_NAME = 8;
+export { MAX_NAME };
 export const PROFILE_COLORS: string[] = [
   '#E5779F',
   '#5A3E4B',

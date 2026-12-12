@@ -17,6 +17,12 @@ const countRules: TurnBasedRules<number[], number> = {
   legalMoves: (s) => (s.length >= 3 ? [] : [s.length + 1]),
 };
 
+// 저장된 상태를 검사하는 판: 상태는 정수 배열이어야 한다.
+const checkedRules: TurnBasedRules<number[], number> = {
+  ...countRules,
+  isValidState: (s): s is number[] => Array.isArray(s) && s.every((x) => Number.isInteger(x)),
+};
+
 const GAME = 'count';
 const A: Profile = { id: 'a', name: '가', color: '#E5779F' };
 const B: Profile = { id: 'b', name: '나', color: '#5A3E4B' };
@@ -44,11 +50,15 @@ function Strict({ children }: { children: ReactNode }) {
 
 function renderGame(
   players: [Profile, Profile],
-  { strict = false, allowUndo = true }: { strict?: boolean; allowUndo?: boolean } = {},
+  {
+    strict = false,
+    allowUndo = true,
+    rules = countRules,
+  }: { strict?: boolean; allowUndo?: boolean; rules?: TurnBasedRules<number[], number> } = {},
 ) {
   return renderHook(
     () => ({
-      game: useTurnGame({ gameId: GAME, rules: countRules, players, allowUndo }),
+      game: useTurnGame({ gameId: GAME, rules, players, allowUndo }),
       app: useAppData(),
     }),
     { wrapper: strict ? Strict : Plain },
@@ -233,5 +243,55 @@ describe('useTurnGame', () => {
     expect(result.current.game.state).toEqual([]);
     expect(result.current.app.data.stats[GAME]).toBeUndefined();
     expect(stored().saves[GAME]).toBeUndefined();
+  });
+
+  it('저장된 판의 상태가 올바르지 않으면 새 판으로 시작하고 그 저장을 지운다', () => {
+    for (const strict of [false, true]) {
+      seed({ saves: { [GAME]: { playerIds: ['a', 'b'], history: [[], 'junk', { old: true }], resignedBy: null } } });
+      const { result, unmount } = renderGame([A, B], { strict, rules: checkedRules });
+      expect(result.current.game.state).toEqual([]);
+      expect(result.current.game.lastMoveIndex).toBe(0);
+      expect(result.current.game.outcome).toBeNull();
+      expect(result.current.app.data.saves[GAME]).toBeUndefined();
+      expect(stored().saves[GAME]).toBeUndefined();
+      unmount();
+    }
+  });
+
+  it('올바른 저장은 검사를 통과해 그대로 이어서 한다', () => {
+    seed({ saves: { [GAME]: { playerIds: ['a', 'b'], history: [[], [1]], resignedBy: null } } });
+    const { result } = renderGame([A, B], { rules: checkedRules });
+    expect(result.current.game.state).toEqual([1]);
+    expect(stored().saves[GAME].history).toEqual([[], [1]]);
+  });
+
+  it('다른 두 사람의 깨진 저장은 건드리지 않는다(이어서 하려 할 때 지운다)', () => {
+    const broken = { playerIds: ['a', 'b'] as [string, string], history: ['junk'], resignedBy: null };
+    seed({ saves: { [GAME]: broken } });
+    const { result } = renderGame([A, C], { rules: checkedRules });
+    expect(result.current.game.state).toEqual([]);
+    expect(stored().saves[GAME]).toEqual(broken);
+  });
+
+  it('수를 두기 전에 새 판을 눌러도 다른 두 사람의 저장은 지우지 않는다', () => {
+    seed({ saves: { [GAME]: { playerIds: ['a', 'b'], history: [[], [1]], resignedBy: null } } });
+    const { result } = renderGame([A, C]);
+    act(() => result.current.game.newGame());
+    expect(result.current.game.state).toEqual([]);
+    expect(stored().saves[GAME]).toEqual({ playerIds: ['a', 'b'], history: [[], [1]], resignedBy: null });
+
+    // 이 두 사람이 수를 두면 그때 자기 저장으로 바꾸고, 그 뒤 새 판은 자기 저장을 지운다
+    playAll(result, [1]);
+    expect(stored().saves[GAME].playerIds).toEqual(['a', 'c']);
+    act(() => result.current.game.newGame());
+    expect(stored().saves[GAME]).toBeUndefined();
+  });
+
+  it('수를 두기 전에 기권해도 다른 두 사람의 저장은 지우지 않는다', () => {
+    seed({ saves: { [GAME]: { playerIds: ['a', 'b'], history: [[], [1]], resignedBy: null } } });
+    const { result } = renderGame([A, C]);
+    act(() => result.current.game.resign());
+    expect(result.current.game.outcome).toEqual({ kind: 'win', winner: 1 });
+    expect(stored().saves[GAME].playerIds).toEqual(['a', 'b']);
   });
 });

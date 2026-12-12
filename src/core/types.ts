@@ -10,6 +10,8 @@ export interface TurnBasedRules<S, M> {
   apply(s: S, m: M): S; // 불변: 새 상태를 반환한다
   outcome(s: S): Outcome; // 승부가 안 났으면 null
   legalMoves(s: S): M[];
+  // 저장소에서 읽은 값이 이 게임의 상태 모양인지. 있으면 이어서 하기 전에 모든 수를 검사한다.
+  isValidState?(s: unknown): s is S;
 }
 
 export interface Profile {

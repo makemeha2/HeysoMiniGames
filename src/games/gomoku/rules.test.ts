@@ -139,4 +139,36 @@ describe('gomokuRules', () => {
     expect(gomokuRules.outcome(s)).toEqual({ kind: 'draw' });
     expect(gomokuRules.legalMoves(s)).toEqual([]);
   });
+
+  it('isValidState: 올바른 오목 상태만 받는다', () => {
+    const valid = (s: unknown) => gomokuRules.isValidState!(s);
+    const start = gomokuRules.init();
+    expect(valid(start)).toBe(true);
+    expect(valid(play(at(7, 7), at(7, 8)))).toBe(true);
+    expect(valid(JSON.parse(JSON.stringify(play(at(0, 0)))))).toBe(true);
+
+    const one = play(at(7, 7));
+    const bad: unknown[] = [
+      null,
+      'board',
+      [],
+      {},
+      { cells: [], turn: 0 }, // 옛 모양
+      { ...start, board: start.board.slice(1) }, // 224칸
+      { ...start, board: [...start.board.slice(1), 2] }, // 0|1|null이 아닌 칸
+      { ...start, board: 'x'.repeat(225) },
+      { ...start, turn: 2 },
+      { ...start, turn: '0' },
+      { ...start, last: 225 },
+      { ...start, last: -1 },
+      { ...start, last: 1.5 },
+      { ...start, last: undefined },
+      { ...start, moves: -1 },
+      { ...start, moves: 0.5 },
+      { ...start, moves: 226 },
+      { ...one, moves: 2 }, // 돌 수와 맞지 않음
+      { ...one, moves: 0 },
+    ];
+    for (const s of bad) expect(valid(s)).toBe(false);
+  });
 });

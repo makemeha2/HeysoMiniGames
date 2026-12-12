@@ -52,6 +52,21 @@ function isLegal(s: GomokuState, m: GomokuMove): boolean {
   return Number.isInteger(m) && m >= 0 && m < CELLS && s.board[m] === null && !isOver(s);
 }
 
+const isPlayer = (v: unknown): v is PlayerIndex => v === 0 || v === 1;
+const isIntIn = (v: unknown, min: number, max: number): v is number =>
+  Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
+
+// 저장소에서 읽은 값이 오목 상태 모양인지: 225칸(0|1|null), 차례, 마지막 수, 둔 수(= 돌 수).
+function isValidState(v: unknown): v is GomokuState {
+  if (typeof v !== 'object' || v === null) return false;
+  const { board, turn, last, moves } = v as Record<string, unknown>;
+  if (!Array.isArray(board) || board.length !== CELLS) return false;
+  if (!board.every((c) => c === null || isPlayer(c))) return false;
+  if (!isPlayer(turn)) return false;
+  if (last !== null && !isIntIn(last, 0, CELLS - 1)) return false;
+  return isIntIn(moves, 0, CELLS) && moves === board.filter((c) => c !== null).length;
+}
+
 export const gomokuRules: TurnBasedRules<GomokuState, GomokuMove> = {
   init: () => ({ board: Array<Cell>(CELLS).fill(null), turn: 0, last: null, moves: 0 }),
   currentPlayer: (s) => s.turn,
@@ -76,4 +91,5 @@ export const gomokuRules: TurnBasedRules<GomokuState, GomokuMove> = {
     });
     return result;
   },
+  isValidState,
 };
