@@ -1,0 +1,174 @@
+/* ── 오목판 ─────────────────────────────────
+   판은 남은 공간(.gomoku)의 가로·세로 중 짧은 쪽에 맞춘 정사각형이다. */
+
+.gomoku {
+  --wood: #f3d9a4;
+  --wood-edge: color-mix(in srgb, var(--wood) 78%, var(--ink));
+  --wood-line: color-mix(in srgb, var(--wood) 45%, var(--ink));
+
+  display: grid;
+  flex: 1;
+  place-items: center;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+}
+
+.gomoku-board {
+  position: relative;
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+  background:
+    radial-gradient(ellipse at 30% 20%, color-mix(in srgb, var(--paper) 35%, transparent), transparent 60%),
+    repeating-linear-gradient(
+      100deg,
+      transparent 0 18px,
+      color-mix(in srgb, var(--wood-edge) 18%, transparent) 18px 20px,
+      transparent 20px 41px
+    ),
+    var(--wood);
+  border: 4px solid var(--wood-edge);
+  border-radius: 22px;
+  box-shadow:
+    0 6px 0 var(--wood-edge),
+    0 12px 24px var(--shadow);
+}
+
+/* 격자선과 칸은 같은 자리에 겹친다. 칸 하나의 한가운데가 교차점이다. */
+.gomoku-board__lines,
+.gomoku-board__cells {
+  position: absolute;
+  inset: 2.5%;
+  width: 95%;
+  height: 95%;
+}
+
+.gomoku-board__lines line {
+  stroke: var(--wood-line);
+  stroke-width: 1.6px;
+  stroke-linecap: square;
+  vector-effect: non-scaling-stroke;
+}
+
+.gomoku-board__lines circle {
+  fill: var(--wood-line);
+}
+
+.gomoku-board__cells {
+  display: grid;
+  grid-template-columns: repeat(15, 1fr);
+  grid-template-rows: repeat(15, 1fr);
+}
+
+/* ── 칸(교차점) ── */
+.gomoku-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.gomoku-cell[aria-disabled='true'] {
+  cursor: default;
+}
+
+.gomoku-cell:focus-visible {
+  outline-offset: -2px;
+}
+
+/* 마우스를 올리면 놓일 자리를 옅게 보여 준다(꾸밈일 뿐, 정보는 없다) */
+@media (hover: hover) {
+  .gomoku-cell:not([aria-disabled='true']):hover::before {
+    content: '';
+    width: 70%;
+    height: 70%;
+    background: color-mix(in srgb, var(--paper) 55%, transparent);
+    border: 2px dashed var(--wood-line);
+    border-radius: 50%;
+  }
+}
+
+/* ── 돼지 돌 ── */
+.gomoku-cell__stone {
+  display: flex;
+  grid-area: 1 / 1;
+  width: 85%;
+  height: 85%;
+  filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--ink) 30%, transparent));
+  animation: gomoku-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.gomoku-cell__stone svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* 마지막 수: 오른쪽 위에 작은 하트 */
+.gomoku-cell__heart {
+  position: absolute;
+  top: -4%;
+  right: -4%;
+  width: 42%;
+  height: 42%;
+  fill: var(--pink-deep);
+  stroke: var(--paper);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  animation: gomoku-pop 0.4s 0.12s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* 이긴 줄: 돼지 뒤에 빛이 돌고, 돼지들이 함께 들썩인다 */
+.gomoku-cell--win::after {
+  content: '';
+  position: absolute;
+  inset: -6%;
+  z-index: -1;
+  background: radial-gradient(circle, color-mix(in srgb, var(--paper) 90%, transparent) 30%, transparent 70%);
+  border-radius: 50%;
+}
+
+.gomoku-cell--win {
+  z-index: 0;
+}
+
+.gomoku-cell--win .gomoku-cell__stone {
+  animation: gomoku-cheer 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes gomoku-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes gomoku-cheer {
+  from {
+    transform: translateY(0) rotate(-5deg);
+  }
+  to {
+    transform: translateY(-10%) rotate(5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gomoku-cell__stone,
+  .gomoku-cell__heart,
+  .gomoku-cell--win .gomoku-cell__stone {
+    animation: none;
+  }
+}
