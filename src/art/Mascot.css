@@ -34,10 +34,10 @@
   margin: 0;
   max-width: 18em;
   padding: 10px 16px;
-  background: #fff6ec;
-  border: 3px solid #f7a8c4;
+  background: var(--cream);
+  border: 3px solid var(--pink);
   border-radius: 20px;
-  color: #5a3e4b;
+  color: var(--ink);
   font-size: 1.1rem;
   line-height: 1.4;
 }
@@ -56,11 +56,11 @@
 .mascot__bubble::before {
   left: -14px;
   border-width: 9px 14px 9px 0;
-  border-right-color: #f7a8c4;
+  border-right-color: var(--pink);
 }
 
 .mascot__bubble::after {
   left: -9px;
   border-width: 6px 10px 6px 0;
-  border-right-color: #fff6ec;
+  border-right-color: var(--cream);
 }
