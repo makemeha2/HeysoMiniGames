@@ -1,0 +1,381 @@
+@import '@fontsource/jua';
+
+/* ── 색과 모양 토큰 ───────────────────────── */
+:root {
+  --pink: #f7a8c4; /* 주 색 연분홍 */
+  --pink-deep: #e5779f; /* 진분홍 */
+  --cream: #fff6ec; /* 크림 배경 */
+  --sky: #bfe3f5; /* 하늘 보조 */
+  --ink: #5a3e4b; /* 글자 */
+  --paper: #ffffff;
+
+  --pink-soft: color-mix(in srgb, var(--pink) 30%, var(--paper));
+  --shadow: color-mix(in srgb, var(--ink) 14%, transparent);
+
+  --radius: 16px;
+  --font: 'Jua', sans-serif;
+
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--cream);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  /* 크림 바탕에 분홍·하늘 빛이 살짝 번진다 */
+  background:
+    radial-gradient(circle at 8% 12%, color-mix(in srgb, var(--sky) 55%, transparent) 0 120px, transparent 260px),
+    radial-gradient(circle at 92% 88%, color-mix(in srgb, var(--pink) 40%, transparent) 0 140px, transparent 300px),
+    var(--cream);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+  font-weight: 400;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 4px solid var(--sky);
+  outline-offset: 3px;
+}
+
+/* ── 공통: 화면, 판넬, 버튼 ─────────────────── */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1200px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 28px 40px;
+}
+
+.panel {
+  background: var(--paper);
+  border: 3px solid var(--pink);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 0 var(--pink);
+  padding: 18px 22px;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.btn {
+  min-width: 140px;
+  padding: 12px 28px;
+  border: 3px solid var(--pink-deep);
+  border-radius: var(--radius);
+  font-size: 1.35rem;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    opacity 0.12s ease;
+}
+
+/* 흰 글자는 진분홍 위에서 잘 안 읽혀서(약 2.8:1), 연분홍 바탕에 진한 글자(약 5.1:1)로 쓴다 */
+.btn--primary {
+  background: var(--pink);
+  color: var(--ink);
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.btn--soft {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 5px 0 var(--pink);
+}
+
+.btn:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+
+.btn:not(:disabled):active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.btn--soft:not(:disabled):active {
+  box-shadow: 0 1px 0 var(--pink);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ── 오류 안내 화면 ─────────────────────────── */
+.error-page {
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+
+/* ── 홈 화면 ───────────────────────────────── */
+.home__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.home__title {
+  font-size: 3rem;
+  color: var(--pink-deep);
+  text-shadow: 0 4px 0 var(--paper);
+  letter-spacing: 0.02em;
+}
+
+.home__sections {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  min-height: 0;
+}
+
+.home__section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+
+.home__section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.8rem;
+}
+
+.home__section-pigs {
+  display: inline-flex;
+}
+
+.home__section-pigs svg + svg {
+  margin-left: -8px;
+}
+
+.home__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  align-content: start;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.home__empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: var(--pink-soft);
+  border-radius: var(--radius);
+}
+
+.game-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  text-align: left;
+  background: var(--cream);
+  border: 3px solid var(--pink);
+  border-radius: var(--radius);
+  box-shadow: 0 5px 0 var(--pink);
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    border-color 0.12s ease;
+}
+
+.game-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--pink-deep);
+  box-shadow: 0 8px 0 var(--pink-deep);
+}
+
+.game-card:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--pink-deep);
+}
+
+.game-card__icon {
+  display: flex;
+  flex: none;
+}
+
+.game-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.game-card__name {
+  font-size: 1.5rem;
+}
+
+.game-card__desc {
+  font-size: 1rem;
+  opacity: 0.8;
+}
+
+/* ── 게임 준비 화면 ─────────────────────────── */
+.game-setup__header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.game-setup__icon {
+  display: flex;
+}
+
+.game-setup__title {
+  flex: 1;
+  font-size: 2.6rem;
+  color: var(--pink-deep);
+}
+
+.game-setup__resume {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--sky);
+  border-color: var(--sky);
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--sky) 60%, var(--ink));
+}
+
+.game-setup__resume-text {
+  font-size: 1.3rem;
+}
+
+/* ── 플레이어 고르기 ────────────────────────── */
+.picker {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+}
+
+.picker__slots {
+  display: grid;
+  gap: 24px;
+}
+
+.picker__label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 1.7rem;
+}
+
+/* 2인 게임: 자리 이름 앞에 바둑돌 모양 점 */
+.picker__slot--0 .picker__label::before,
+.picker__slot--1 .picker__label::before {
+  content: '';
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+}
+
+.picker__slot--0 .picker__label::before {
+  background: var(--ink);
+}
+
+.picker__slot--1 .picker__label::before {
+  background: var(--paper);
+}
+
+.picker__profiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.profile-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 8px;
+  background: var(--cream);
+  border: 3px solid var(--pink-soft);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 0 var(--pink-soft);
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    border-color 0.12s ease,
+    opacity 0.12s ease;
+}
+
+.profile-card:not(:disabled):hover {
+  transform: translateY(-3px);
+  border-color: var(--pink);
+}
+
+.profile-card:not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--pink-soft);
+}
+
+.profile-card[aria-pressed='true'] {
+  background: var(--pink-soft);
+  border-color: var(--pink-deep);
+  box-shadow: 0 4px 0 var(--pink-deep);
+}
+
+.profile-card:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.profile-card__badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  border: 3px solid var(--paper);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--shadow);
+}
+
+.profile-card__name {
+  font-size: 1.25rem;
+}

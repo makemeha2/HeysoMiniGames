@@ -1,0 +1,50 @@
+/* 화면 아래에 뜨는 업데이트 안내 */
+.update-prompt {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: calc(100vw - 32px);
+  padding: 10px 20px 10px 14px;
+  background: var(--pink);
+  border: 3px solid var(--pink-deep);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 18px var(--shadow);
+  color: var(--ink);
+  transform: translateX(-50%);
+}
+
+.update-prompt__text {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+
+.update-prompt__actions {
+  display: flex;
+  gap: 10px;
+}
+
+.update-prompt__button {
+  padding: 8px 16px;
+  background: var(--cream);
+  border: 2px solid var(--pink-deep);
+  border-radius: 999px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+
+.update-prompt__button--primary {
+  background: var(--paper);
+  border-width: 3px;
+}
+
+.update-prompt__button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}

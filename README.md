@@ -1,0 +1,41 @@
+# 헤이소 미니게임
+
+온 가족이 함께 즐기는 돼지 마을 미니게임 모음이다. 지금은 오목이 들어 있고, 새 게임은 업데이트로 계속 늘어난다.
+설치하고 나면 인터넷 없이도 놀 수 있다.
+
+## 집 PC에 설치하기
+
+1. Edge나 Chrome으로 배포 주소(GitHub Pages 주소)에 들어간다.
+2. 주소창 오른쪽에 나타나는 **앱 설치** 아이콘을 누르고 "설치"를 고른다.
+3. 바탕화면이나 시작 메뉴의 "헤이소 미니게임"으로 열면 된다. 한 번 열어 두면 인터넷이 없어도 열린다.
+
+새 게임이 추가되면 앱 아래쪽에 "새 게임이 추가됐어요! 지금 새로고침할까요?"라는 안내가 뜬다. "새로고침"을 누르면 최신 버전으로 바뀐다.
+
+## 게임 추가하기
+
+1. `src/games/` 아래에 게임 이름으로 새 폴더를 만든다.
+2. 폴더 안에 `index.ts`를 만들고 게임 정의를 기본 내보내기(`export default`)로 내보낸다. 만드는 법은 `src/games/gomoku/index.ts`를 보고 따라 하면 된다.
+3. 따로 등록할 필요는 없다. `src/games/*/index.ts`를 자동으로 찾아서 홈 화면에 카드가 생긴다.
+
+## 로컬에서 실행하기
+
+PowerShell에서 Node를 먼저 켠다.
+
+```powershell
+fnm env --use-on-cd | Out-String | Invoke-Expression; fnm use 26
+```
+
+```powershell
+npm install        # 처음 한 번
+npm run dev        # 개발 서버
+npm test           # 테스트
+npm run build      # 배포용 빌드 (dist/)
+npm run preview    # 빌드 결과를 로컬에서 확인 (오프라인 설치 테스트용)
+```
+
+## 배포
+
+`main` 브랜치에 push하면 GitHub Actions가 테스트와 빌드를 한 뒤 GitHub Pages에 올린다.
+저장소 Settings → Pages → Source를 "GitHub Actions"로 바꿔 두어야 한다.
+
+글꼴 출처는 [CREDITS.md](CREDITS.md)에 있다.
