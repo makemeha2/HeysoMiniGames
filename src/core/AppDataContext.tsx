@@ -1,4 +1,12 @@
-import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { loadData, saveData, type AppData } from './storage';
 
 interface AppDataValue {
@@ -13,14 +21,16 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
   const latest = useRef(data);
 
-  const update = (fn: (d: AppData) => AppData) => {
+  const update = useCallback((fn: (d: AppData) => AppData) => {
     const next = fn(latest.current);
     latest.current = next;
     setData(next);
     saveData(next);
-  };
+  }, []);
 
-  return <AppDataContext.Provider value={{ data, update }}>{children}</AppDataContext.Provider>;
+  const value = useMemo(() => ({ data, update }), [data, update]);
+
+  return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>;
 }
 
 export function useAppData(): AppDataValue {
