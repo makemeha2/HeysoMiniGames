@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useAppData } from './AppDataContext';
 import { recordResult } from './profiles';
 import type { AppData, SavedTurnGame } from './storage';
@@ -38,6 +38,12 @@ function restoreSession<S, M>(
   return createSession(rules);
 }
 
+/**
+ * 2인 턴제 게임 한 판의 세션(되돌리기·기권·새 판·전적 기록·저장/복원).
+ *
+ * `players`와 `gameId`는 마운트할 때 정해진다. 바꾸려면 `key`를 바꿔 다시 마운트한다.
+ * `rules`는 매 렌더마다 새 객체여도 된다(최신 값을 ref로 읽는다).
+ */
 export function useTurnGame<S, M>({
   gameId,
   rules,
@@ -53,6 +59,13 @@ export function useTurnGame<S, M>({
   const id0 = players[0].id;
   const id1 = players[1].id;
 
+  // rules는 매 렌더 새 객체일 수 있다. 효과와 send는 의존성 대신 ref로 최신 값을 읽어서
+  // rules가 바뀌어도 다시 실행되지 않는다(렌더 무한 반복 방지).
+  const rulesRef = useRef(rules);
+  useLayoutEffect(() => {
+    rulesRef.current = rules;
+  });
+
   const reducer = useMemo(() => turnReducer(rules, allowUndo), [rules, allowUndo]);
   const [initial] = useState(() => restoreSession(data, gameId, rules, id0, id1));
   const [session, dispatch] = useReducer(reducer, initial);
@@ -63,30 +76,30 @@ export function useTurnGame<S, M>({
   const send = useCallback(
     (a: TurnAction<M>): boolean => {
       const prev = latest.current;
-      const next = reducer(prev, a);
+      const next = turnReducer(rulesRef.current, allowUndo)(prev, a);
       if (next === prev) return false;
       latest.current = next;
       dispatch(a);
       return true;
     },
-    [reducer],
+    [allowUndo],
   );
 
   // 승부가 나면 한 번만 기록한다. StrictMode가 효과를 다시 실행해도 같은 세션은 건너뛴다.
   const recordedFor = useRef<TurnSession<S> | null>(null);
   useEffect(() => {
-    const outcome = sessionOutcome(rules, session);
+    const outcome = sessionOutcome(rulesRef.current, session);
     if (outcome === null || session.recorded || recordedFor.current === session) return;
     recordedFor.current = session;
     update((d) => recordResult(d, gameId, [id0, id1], outcome));
     send({ type: 'markRecorded' });
-  }, [session, rules, gameId, id0, id1, update, send]);
+  }, [session, gameId, id0, id1, update, send]);
 
   // 세션이 바뀔 때마다 저장한다. 끝난 판이나 아직 수가 없는 판은 저장을 지운다.
   // 마운트 직후의 세션은 건너뛴다: 다른 사람들의 저장을 새 판이 바로 지우지 않게.
   useEffect(() => {
     if (session === initial) return;
-    const keep = session.history.length > 1 && sessionOutcome(rules, session) === null;
+    const keep = session.history.length > 1 && sessionOutcome(rulesRef.current, session) === null;
     update((d) => {
       if (keep) {
         const save: SavedTurnGame = {
@@ -101,7 +114,7 @@ export function useTurnGame<S, M>({
       delete saves[gameId];
       return { ...d, saves };
     });
-  }, [session, initial, rules, gameId, id0, id1, update]);
+  }, [session, initial, gameId, id0, id1, update]);
 
   const play = useCallback((m: M) => send({ type: 'move', move: m }), [send]);
   const undo = useCallback(() => void send({ type: 'undo' }), [send]);

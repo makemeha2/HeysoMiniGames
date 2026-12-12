@@ -206,6 +206,25 @@ describe('useTurnGame', () => {
     expect(result.current.app.data.stats[GAME][B.id].win).toBe(2);
   });
 
+  it('rules가 매 렌더마다 새 객체여도 렌더가 무한히 반복되지 않는다', () => {
+    seed();
+    let renders = 0;
+    const { result } = renderHook(
+      () => {
+        renders += 1;
+        return {
+          game: useTurnGame({ gameId: GAME, rules: { ...countRules }, players: [A, B], allowUndo: true }),
+          app: useAppData(),
+        };
+      },
+      { wrapper: Plain },
+    );
+    playAll(result, [1, 2]);
+    expect(result.current.game.state).toEqual([1, 2]);
+    expect(stored().saves[GAME].history).toEqual([[], [1], [1, 2]]);
+    expect(renders).toBeLessThan(20);
+  });
+
   it('진행 중 newGame은 기록하지 않고 저장을 지운다', () => {
     seed();
     const { result } = renderGame([A, B]);
