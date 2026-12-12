@@ -10,7 +10,11 @@ export type Route =
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/');
   if (parts.length === 2 && parts[0] === 'game' && parts[1] !== '') {
-    return { page: 'game', gameId: decodeURIComponent(parts[1]) };
+    try {
+      return { page: 'game', gameId: decodeURIComponent(parts[1]) };
+    } catch {
+      return { page: 'home' }; // '%' 같은 깨진 주소
+    }
   }
   if (parts.length === 1 && (parts[0] === 'stats' || parts[0] === 'settings')) {
     return { page: parts[0] };

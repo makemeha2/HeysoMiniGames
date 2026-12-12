@@ -24,8 +24,9 @@ export function PlayerPicker({
   const chosen = picked.map((id) => data.profiles.find((p) => p.id === id) ?? null);
   const ready = chosen.every((p) => p !== null);
 
+  // 이미 고른 프로필을 다시 누르면 그 자리를 비운다(바꾸거나 자리를 맞바꿀 수 있게)
   const choose = (slot: number, id: string) =>
-    setPicked((prev) => prev.map((cur, i) => (i === slot ? id : cur)));
+    setPicked((prev) => prev.map((cur, i) => (i !== slot ? cur : cur === id ? null : id)));
 
   return (
     <div className="picker">

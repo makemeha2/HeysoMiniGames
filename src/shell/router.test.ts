@@ -18,6 +18,11 @@ describe('parseHash / toHash', () => {
     expect(parseHash('#/game/a/b')).toEqual({ page: 'home' });
   });
 
+  it('깨진 퍼센트 인코딩 주소는 에러 없이 홈이다', () => {
+    expect(parseHash('#/game/%')).toEqual({ page: 'home' });
+    expect(parseHash('#/game/%E0%A4%A')).toEqual({ page: 'home' });
+  });
+
   it('toHash와 parseHash는 왕복 변환이 일치한다', () => {
     const routes: Route[] = [
       { page: 'home' },
