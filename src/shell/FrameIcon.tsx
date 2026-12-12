@@ -1,0 +1,35 @@
+import type { JSX } from 'react';
+
+// 게임 틀 버튼에 붙는 작은 아이콘. 버튼 이름은 옆의 글자가 맡으므로 그림은 읽지 않게 한다.
+const PATHS = {
+  undo: ['M9 14 4 9l5-5', 'M4 9h10.5a5.5 5.5 0 0 1 0 11H11'],
+  restart: ['M3 12a9 9 0 0 1 15-6.7L21 8', 'M21 3v5h-5', 'M21 12a9 9 0 0 1-15 6.7L3 16', 'M3 21v-5h5'],
+  flag: ['M5 21V4', 'M5 4h12l-2.5 4.5L17 13H5'],
+  rules: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z', 'M9.3 9.2a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.9', 'M12 17h.01'],
+  home: ['M3 11.5 12 4l9 7.5', 'M5.5 10v10h13V10', 'M10 20v-5h4v5'],
+  check: ['M4.5 12.5 9.5 17.5 19.5 6.5'],
+  close: ['M6 6l12 12', 'M18 6 6 18'],
+} as const;
+
+export type FrameIconName = keyof typeof PATHS;
+
+export function FrameIcon({ name, size = 22 }: { name: FrameIconName; size?: number }): JSX.Element {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {PATHS[name].map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </svg>
+  );
+}
