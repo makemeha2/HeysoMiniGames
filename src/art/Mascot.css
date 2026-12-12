@@ -1,0 +1,66 @@
+.mascot {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.mascot__pig {
+  display: flex;
+  animation: mascot-bob 2.6s ease-in-out infinite;
+}
+
+.mascot__pig svg {
+  display: block;
+}
+
+@keyframes mascot-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot__pig {
+    animation: none;
+  }
+}
+
+.mascot__bubble {
+  position: relative;
+  margin: 0;
+  max-width: 18em;
+  padding: 10px 16px;
+  background: #fff6ec;
+  border: 3px solid #f7a8c4;
+  border-radius: 20px;
+  color: #5a3e4b;
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+
+/* 말풍선 꼬리: 바깥쪽 분홍 삼각형 위에 크림색 삼각형을 겹친다 */
+.mascot__bubble::before,
+.mascot__bubble::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  border-style: solid;
+  border-color: transparent;
+  transform: translateY(-50%);
+}
+
+.mascot__bubble::before {
+  left: -14px;
+  border-width: 9px 14px 9px 0;
+  border-right-color: #f7a8c4;
+}
+
+.mascot__bubble::after {
+  left: -9px;
+  border-width: 6px 10px 6px 0;
+  border-right-color: #fff6ec;
+}
