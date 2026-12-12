@@ -13,7 +13,7 @@ interface Palette {
   cheek: string;
   cheekOpacity: number;
   eye: string;
-  eyeRing: string | null; // 검은 돼지는 눈 둘레를 밝게 해서 얼굴과 구분한다
+  eyeRing: string | null; // 검은 돼지는 눈에 얇고 밝은 테를 둘러 얼굴과 구분한다
   line: string; // 입·눈썹·감은 눈 선
   tongue: string;
 }
@@ -43,7 +43,7 @@ const PALETTES: Record<PigVariant, Palette> = {
     cheek: '#FF8FB1',
     cheekOpacity: 0.6,
     eye: '#140E12',
-    eyeRing: '#FFF6EC',
+    eyeRing: '#FFD3E2',
     line: '#FFD3E2',
     tongue: '#FF8FB1',
   },
@@ -57,21 +57,21 @@ const DEFAULT_TITLE: Record<PigVariant, string> = {
 const OUTLINE = 3.5;
 const LINE = 4.5;
 
-const EYE_LEFT = { x: 34, y: 50 };
-const EYE_RIGHT = { x: 66, y: 50 };
+const EYE_LEFT = { x: 33, y: 46 };
+const EYE_RIGHT = { x: 67, y: 46 };
 
 // 왼쪽 귀를 그리고, 오른쪽 귀는 좌우로 뒤집어 쓴다.
 function Ear({ c, mirror }: { c: Palette; mirror?: boolean }) {
   return (
     <g transform={mirror ? 'translate(100 0) scale(-1 1)' : undefined}>
       <path
-        d="M18 44 C11 32 9 19 14 13 C20 8 35 15 46 25 Z"
+        d="M21 38 C15 31 14 22 18 18.5 C22 15 31 18.5 40 26 Z"
         fill={c.face}
         stroke={c.outline}
         strokeWidth={OUTLINE}
         strokeLinejoin="round"
       />
-      <path d="M23 36 C19 29 17 22 19.5 19 C23 16.5 31 21 37 26 Z" fill={c.innerEar} />
+      <path d="M24.5 32.5 C21.5 28.5 20.5 24 22.5 22.5 C24.5 21 29 23.5 33 27 Z" fill={c.innerEar} />
     </g>
   );
 }
@@ -96,8 +96,8 @@ function Head({ c }: { c: Palette }) {
 function Cheeks({ c }: { c: Palette }) {
   return (
     <g fill={c.cheek} opacity={c.cheekOpacity}>
-      <ellipse cx="22" cy="64" rx="7.5" ry="5" />
-      <ellipse cx="78" cy="64" rx="7.5" ry="5" />
+      <ellipse cx="20" cy="62" rx="7" ry="5" />
+      <ellipse cx="80" cy="62" rx="7" ry="5" />
     </g>
   );
 }
@@ -105,19 +105,27 @@ function Cheeks({ c }: { c: Palette }) {
 function Snout({ c }: { c: Palette }) {
   return (
     <g>
-      <ellipse cx="50" cy="67" rx="17" ry="11.5" fill={c.snout} stroke={c.snoutOutline} strokeWidth={3} />
-      <ellipse cx="43.5" cy="67" rx="3.5" ry="5" fill={c.nostril} />
-      <ellipse cx="56.5" cy="67" rx="3.5" ry="5" fill={c.nostril} />
+      <ellipse cx="50" cy="65" rx="20.5" ry="14" fill={c.snout} stroke={c.snoutOutline} strokeWidth={3} />
+      <circle cx="42" cy="65" r="4.2" fill={c.nostril} />
+      <circle cx="58" cy="65" r="4.2" fill={c.nostril} />
     </g>
   );
 }
 
+// 작고 소박한 콩알 눈
 function DotEye({ c, x, y, r }: { c: Palette; x: number; y: number; r: number }) {
   return (
     <g>
-      {c.eyeRing && <circle cx={x} cy={y} r={r + 1.8} fill={c.eyeRing} />}
-      <circle cx={x} cy={y} r={r} fill={c.eye} />
-      <circle cx={x + r * 0.38} cy={y - r * 0.38} r={r * 0.38} fill="#FFFFFF" />
+      <ellipse
+        cx={x}
+        cy={y}
+        rx={r}
+        ry={r * 1.12}
+        fill={c.eye}
+        stroke={c.eyeRing ?? 'none'}
+        strokeWidth={c.eyeRing ? 1.6 : 0}
+      />
+      <circle cx={x + r * 0.3} cy={y - r * 0.4} r={r * 0.25} fill="#FFFFFF" opacity={0.85} />
     </g>
   );
 }
@@ -131,11 +139,11 @@ function Eyes({ c, expression }: { c: Palette; expression: PigExpression }) {
     strokeLinejoin: 'round' as const,
   };
   if (expression === 'joy') {
-    // ^ ^
+    // 둥글게 휜 웃는 눈 ∩ ∩
     return (
       <g {...line}>
-        <path d="M28 52 L34 45.5 L40 52" />
-        <path d="M60 52 L66 45.5 L72 52" />
+        <path d="M28 48.5 C29 42 37 42 38 48.5" />
+        <path d="M62 48.5 C63 42 71 42 72 48.5" />
       </g>
     );
   }
@@ -143,12 +151,12 @@ function Eyes({ c, expression }: { c: Palette; expression: PigExpression }) {
     // 감은 눈
     return (
       <g {...line}>
-        <path d="M28 50 Q34 55 40 50" />
-        <path d="M60 50 Q66 55 72 50" />
+        <path d="M28 45 C29 50.5 37 50.5 38 45" />
+        <path d="M62 45 C63 50.5 71 50.5 72 45" />
       </g>
     );
   }
-  const r = expression === 'surprised' ? 6.5 : 5.2;
+  const r = expression === 'surprised' ? 4.6 : 3.6;
   return (
     <g>
       <DotEye c={c} x={EYE_LEFT.x} y={EYE_LEFT.y} r={r} />
@@ -161,7 +169,7 @@ function Brow({ c }: { c: Palette }) {
   // 생각하는 표정: 오른쪽 눈썹 하나만 치켜 올린다
   return (
     <g fill="none" stroke={c.line} strokeWidth={LINE - 0.5} strokeLinecap="round">
-      <path d="M59 39 Q66 33.5 73 38" />
+      <path d="M61 37 Q67.5 32 74 36" />
     </g>
   );
 }
@@ -172,32 +180,32 @@ function Mouth({ c, expression }: { c: Palette; expression: PigExpression }) {
     case 'joy':
       return (
         <g>
-          <path d="M41 81 Q50 93 59 81 Z" fill={c.line} stroke={c.line} strokeWidth={2.5} strokeLinejoin="round" />
-          <path d="M45.5 86.5 Q50 83.5 54.5 86.5 Q50 90 45.5 86.5 Z" fill={c.tongue} />
+          <path d="M42.5 82 Q50 92 57.5 82 Z" fill={c.line} stroke={c.line} strokeWidth={2.5} strokeLinejoin="round" />
+          <path d="M46.3 86.6 Q50 84.2 53.7 86.6 Q50 89.6 46.3 86.6 Z" fill={c.tongue} />
         </g>
       );
     case 'surprised':
       return (
         <g>
-          <ellipse cx="50" cy="85" rx="3.6" ry="4.2" fill={c.line} />
+          <ellipse cx="50" cy="85.5" rx="3.4" ry="3.9" fill={c.line} />
         </g>
       );
     case 'thinking':
       return (
         <g {...line}>
-          <path d="M45 85 Q50 82.5 55 84" />
+          <path d="M45 86 Q50 83.5 55 85" />
         </g>
       );
     case 'sleepy':
       return (
         <g {...line}>
-          <path d="M47 84 Q50 86 53 84" />
+          <path d="M47 85 Q50 87 53 85" />
         </g>
       );
     default:
       return (
         <g {...line}>
-          <path d="M45 83 Q50 87.5 55 83" />
+          <path d="M45 84 Q50 88.5 55 84" />
         </g>
       );
   }
