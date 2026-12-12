@@ -4,6 +4,7 @@ import { GamePage } from './shell/GamePage';
 import { HomePage } from './shell/HomePage';
 import { SettingsPage } from './shell/SettingsPage';
 import { StatsPage } from './shell/StatsPage';
+import { UpdatePrompt } from './shell/UpdatePrompt';
 import { useRoute } from './shell/router';
 
 function Shell() {
@@ -25,6 +26,7 @@ function Shell() {
 export default function App() {
   return (
     <AppDataProvider>
+      <UpdatePrompt />
       <Shell />
     </AppDataProvider>
   );
