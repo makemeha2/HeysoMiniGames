@@ -1,6 +1,6 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Outcome, PlayerIndex, Profile } from '../core/types';
 import type { TurnGame } from '../core/useTurnGame';
 import { TurnGameFrame } from './TurnGameFrame';
@@ -171,6 +171,77 @@ describe('TurnGameFrame', () => {
     rerender(frame(game));
     rerender(frame({ ...game, outcome: { kind: 'draw' } }));
     expect(sound.play.mock.calls).toEqual([['win'], ['match']]);
+  });
+
+  describe('결과 카드 지연과 판 보기', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    const WIN: Outcome = { kind: 'win', winner: 1 };
+
+    it('승부가 나면 소리는 바로, 결과 카드는 1.5초 뒤에 뜬다', () => {
+      const game = fakeGame();
+      const { rerender } = render(frame(game));
+      rerender(frame({ ...game, outcome: WIN, canUndo: false }));
+
+      expect(sound.play.mock.calls).toEqual([['win']]);
+      expect(screen.queryByText('아이 승리!')).not.toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(1499));
+      expect(screen.queryByText('아이 승리!')).not.toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(1));
+      expect(screen.getByText('아이 승리!')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: '한 판 더' })).toHaveFocus();
+    });
+
+    it('기다리는 동안 새 판을 시작하면 결과 카드가 뜨지 않는다', () => {
+      const game = fakeGame();
+      const { rerender } = render(frame(game));
+      rerender(frame({ ...game, outcome: WIN }));
+      act(() => vi.advanceTimersByTime(1000));
+
+      rerender(frame(game)); // 새 판
+      expect(vi.getTimerCount()).toBe(0);
+      act(() => vi.advanceTimersByTime(3000));
+      expect(screen.queryByText('아이 승리!')).not.toBeInTheDocument();
+
+      // 다음 판이 끝나면 다시 기다렸다가 뜬다
+      rerender(frame({ ...game, outcome: WIN }));
+      expect(screen.queryByText('아이 승리!')).not.toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(1500));
+      expect(screen.getByText('아이 승리!')).toBeInTheDocument();
+    });
+
+    it('기다리는 동안 나가면 남는 타이머가 없다', () => {
+      const game = fakeGame();
+      const { rerender, unmount } = render(frame(game));
+      rerender(frame({ ...game, outcome: WIN }));
+      expect(vi.getTimerCount()).toBe(1);
+      unmount();
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('판 보기는 결과 카드를 숨기고, 결과 보기는 다시 연다', () => {
+      const game = fakeGame({ outcome: WIN, canUndo: false });
+      render(frame(game));
+      expect(screen.queryByRole('button', { name: '결과 보기' })).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: '판 보기' }));
+      expect(screen.queryByText('아이 승리!')).not.toBeInTheDocument();
+      const reopen = screen.getByRole('button', { name: '결과 보기' });
+      expect(reopen).toHaveFocus();
+
+      // 카드가 숨어 있어도 상단바의 새 판은 동작한다(끝난 판이라 바로 시작)
+      fireEvent.click(screen.getByRole('button', { name: '새 판' }));
+      expect(game.newGame).toHaveBeenCalledTimes(1);
+
+      fireEvent.click(reopen);
+      expect(screen.getByText('아이 승리!')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: '결과 보기' })).not.toBeInTheDocument();
+    });
   });
 
   it('처음부터 끝난 판이면 소리를 내지 않는다', () => {

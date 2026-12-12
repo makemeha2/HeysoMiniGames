@@ -10,6 +10,8 @@ import './TurnGameFrame.css';
 
 type OpenDialog = 'resign' | 'newGame' | 'rules' | null;
 
+const RESULT_DELAY_MS = 1500;
+
 const CONFIRMS = {
   resign: { message: '정말 기권할까요? 기권하면 진 걸로 기록돼요.', yes: '기권할게요' },
   newGame: { message: '새 판을 시작할까요? 지금 판은 기록되지 않아요.', yes: '새 판 시작' },
@@ -91,6 +93,26 @@ export function TurnGameFrame({
     prevOutcome.current = game.outcome;
   }, [game.outcome, playSound]);
 
+  // 결과 카드는 승부가 나고 잠깐 뒤에 띄운다. 그동안 이긴 줄에서 웃는 돼지들을 볼 수 있다.
+  // (처음부터 끝난 판이면 바로 띄운다.) '판 보기'를 누르면 카드를 숨기고 상단바에 '결과 보기'를 둔다.
+  const [cardReady, setCardReady] = useState(finished);
+  const [peeking, setPeeking] = useState(false);
+  const [wasFinished, setWasFinished] = useState(finished);
+  if (wasFinished !== finished) {
+    // 새 판이 되면 다음 승부를 위해 처음 상태로 되돌린다(렌더 중 조정: 카드가 한 번도 번쩍이지 않는다)
+    setWasFinished(finished);
+    if (!finished) {
+      setCardReady(false);
+      setPeeking(false);
+    }
+  }
+  useEffect(() => {
+    if (!finished) return;
+    const t = setTimeout(() => setCardReady(true), RESULT_DELAY_MS);
+    return () => clearTimeout(t);
+  }, [finished]);
+  const showCard = finished && cardReady && !peeking;
+
   // 창이 열려 있으면 단축키를 끈다. Esc는 창이 스스로 닫는다.
   useHotkeys(
     dialog
@@ -131,6 +153,17 @@ export function TurnGameFrame({
         </ol>
 
         <nav className="frame-bar__buttons" aria-label="게임 메뉴">
+          {finished && peeking && (
+            <button
+              type="button"
+              className="frame-btn frame-btn--primary frame-btn--result"
+              autoFocus
+              onClick={() => setPeeking(false)}
+            >
+              <FrameIcon name="star" />
+              <span>결과 보기</span>
+            </button>
+          )}
           <button
             type="button"
             className="frame-btn"
@@ -162,13 +195,14 @@ export function TurnGameFrame({
 
       <main className="frame-board">
         {children}
-        {game.outcome && (
+        {showCard && game.outcome && (
           <ResultOverlay
             outcome={game.outcome}
             players={players}
             pieceFor={pieceFor}
             onAgain={game.newGame}
             onHome={onExit}
+            onPeek={() => setPeeking(true)}
           />
         )}
       </main>

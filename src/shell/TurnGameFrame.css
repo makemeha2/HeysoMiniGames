@@ -151,6 +151,11 @@
   box-shadow: 0 4px 0 var(--pink-deep);
 }
 
+/* 판 보기 중에 상단바에 뜨는 '결과 보기': 판을 가리지 않고 다시 카드를 연다 */
+.frame-btn--result {
+  animation: frame-pop 0.3s ease-out;
+}
+
 .frame-btn--big {
   gap: 8px;
   padding: 12px 26px;
@@ -304,7 +309,8 @@
 @media (prefers-reduced-motion: reduce) {
   .frame-player[aria-current='true'] .frame-player__piece,
   .frame-result,
-  .frame-result__card {
+  .frame-result__card,
+  .frame-btn--result {
     animation: none;
   }
 

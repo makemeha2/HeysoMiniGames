@@ -3,19 +3,24 @@ import { Mascot } from '../art/Mascot';
 import type { Outcome, PlayerIndex, Profile } from '../core/types';
 import { FrameIcon } from './FrameIcon';
 
-/** 판 위에 뜨는 결과 화면. 이긴 사람만 축하하고, 진 쪽에는 아무 말도 하지 않는다. */
+/**
+ * 판 위에 뜨는 결과 화면. 이긴 사람만 축하하고, 진 쪽에는 아무 말도 하지 않는다.
+ * '판 보기'(onPeek)는 카드를 잠깐 치워 끝난 판을 보게 한다.
+ */
 export function ResultOverlay({
   outcome,
   players,
   pieceFor,
   onAgain,
   onHome,
+  onPeek,
 }: {
   outcome: NonNullable<Outcome>;
   players: [Profile, Profile];
   pieceFor: (i: PlayerIndex) => ReactNode;
   onAgain: () => void;
   onHome: () => void;
+  onPeek: () => void;
 }): JSX.Element {
   const titleId = useId();
   const win = outcome.kind === 'win';
@@ -40,6 +45,10 @@ export function ResultOverlay({
           <button type="button" className="frame-btn frame-btn--big" onClick={onHome}>
             <FrameIcon name="home" size={26} />
             <span>홈으로</span>
+          </button>
+          <button type="button" className="frame-btn frame-btn--big" onClick={onPeek}>
+            <FrameIcon name="eye" size={26} />
+            <span>판 보기</span>
           </button>
         </div>
       </section>

@@ -70,7 +70,8 @@ describe('오목 화면', () => {
     }
     await user.click(cell(8, 5));
 
-    expect(screen.getByRole('dialog')).toHaveTextContent('엄마 승리!');
+    // 결과 카드는 이긴 줄을 볼 수 있게 1.5초 뒤에 뜬다
+    expect(await screen.findByRole('dialog', {}, { timeout: 2500 })).toHaveTextContent('엄마 승리!');
     // 이긴 줄의 돼지들은 웃는다
     for (let col = 1; col <= 5; col++) {
       const pig = screen.getByRole('button', { name: `8행 ${col}열, 검은 돼지` }).querySelector('svg');
