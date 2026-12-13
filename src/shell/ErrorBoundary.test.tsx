@@ -12,8 +12,8 @@ function seedWithSaves(): AppData {
   const d = defaultData();
   const ids: [string, string] = [d.profiles[0].id, d.profiles[1].id];
   d.saves = {
-    gomoku: { playerIds: ids, history: [{ broken: true }], resignedBy: null },
-    other: { playerIds: ids, history: [[]], resignedBy: null },
+    gomoku: { kind: 'turn', playerIds: ids, history: [{ broken: true }], resignedBy: null },
+    other: { kind: 'turn', playerIds: ids, history: [[]], resignedBy: null },
   };
   saveData(d);
   return d;

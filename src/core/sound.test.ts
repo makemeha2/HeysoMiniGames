@@ -14,8 +14,8 @@ function fakeSet(): SoundSet & { play: PlayMock } {
   return { id: 'fake', name: '가짜', play: vi.fn<SoundSet['play']>() };
 }
 
-const on: Settings = { sound: true, volume: 0.4, showHints: true };
-const off: Settings = { sound: false, volume: 0.4, showHints: true };
+const on: Settings = { sound: true, volume: 0.4, showHints: true, showTimer: true, showMistakes: true };
+const off: Settings = { sound: false, volume: 0.4, showHints: true, showTimer: true, showMistakes: true };
 
 describe('playSound', () => {
   let ctor: ReturnType<typeof vi.fn>;

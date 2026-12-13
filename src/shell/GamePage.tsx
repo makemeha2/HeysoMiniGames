@@ -22,9 +22,9 @@ export function GamePage({ gameId, onExit }: { gameId: string; onExit: () => voi
     return <def.Component key={players.map((p) => p.id).join('|')} players={players} onExit={onExit} />;
   }
 
-  // 저장된 판의 두 사람이 아직 있을 때만 이어서 할 수 있다
+  // 저장된 턴제 판의 두 사람이 아직 있을 때만 이어서 할 수 있다
   const save = data.saves[gameId];
-  const savedPlayers = save?.playerIds.map((id) => data.profiles.find((p) => p.id === id));
+  const savedPlayers = save?.kind !== 'turn' ? undefined : save.playerIds.map((id) => data.profiles.find((p) => p.id === id));
   const resumable = savedPlayers?.every((p) => p !== undefined) ? (savedPlayers as Profile[]) : null;
 
   return (

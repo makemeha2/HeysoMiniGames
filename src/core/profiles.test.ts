@@ -60,8 +60,10 @@ describe('profiles', () => {
     d = {
       ...d,
       saves: {
-        ab: { playerIds: [a.id, b.id], history: [], resignedBy: null },
-        bc: { playerIds: [b.id, c.id], history: [], resignedBy: null },
+        ab: { kind: 'turn', playerIds: [a.id, b.id], history: [], resignedBy: null },
+        bc: { kind: 'turn', playerIds: [b.id, c.id], history: [], resignedBy: null },
+        puzzleA: { kind: 'puzzle', profileId: a.id, options: {}, puzzle: {}, history: [], elapsedMs: 0, hintUsed: false },
+        puzzleB: { kind: 'puzzle', profileId: b.id, options: {}, puzzle: {}, history: [], elapsedMs: 0, hintUsed: false },
       },
     };
     const r = removeProfile(d, a.id);
@@ -69,7 +71,7 @@ describe('profiles', () => {
     expect(r.stats.gomoku[a.id]).toBeUndefined();
     expect(r.stats.gomoku[b.id]).toEqual({ win: 0, loss: 1, draw: 1 });
     expect(r.stats.gomoku[c.id]).toEqual({ win: 0, loss: 0, draw: 1 });
-    expect(Object.keys(r.saves)).toEqual(['bc']);
+    expect(Object.keys(r.saves)).toEqual(['bc', 'puzzleB']);
   });
 
   it('removeProfile은 프로필이 2명뿐이면 throw', () => {

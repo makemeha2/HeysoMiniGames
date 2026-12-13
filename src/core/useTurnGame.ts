@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useAppData } from './AppDataContext';
 import { recordResult } from './profiles';
-import type { AppData, SavedTurnGame } from './storage';
+import { withoutSave, type AppData, type SavedGame, type SavedTurnGame } from './storage';
 import {
   createSession,
   sessionOutcome,
@@ -23,8 +23,8 @@ export interface TurnGame<S, M> {
   newGame(): void;
 }
 
-function isPairSave(save: SavedTurnGame | undefined, id0: string, id1: string): save is SavedTurnGame {
-  return save !== undefined && save.playerIds[0] === id0 && save.playerIds[1] === id1;
+function isPairSave(save: SavedGame | undefined, id0: string, id1: string): save is SavedTurnGame {
+  return save?.kind === 'turn' && save.playerIds[0] === id0 && save.playerIds[1] === id1;
 }
 
 // 저장된 판이 지금 고른 두 사람(같은 순서)의 것이면 이어서 하고, 아니면 새 판.
@@ -48,12 +48,6 @@ function restoreSession<S, M>(
     };
   }
   return { session: createSession(rules), discardSave: false };
-}
-
-function withoutSave(d: AppData, gameId: string): AppData {
-  const saves = { ...d.saves };
-  delete saves[gameId];
-  return { ...d, saves };
 }
 
 /**
@@ -129,6 +123,7 @@ export function useTurnGame<S, M>({
     update((d) => {
       if (keep) {
         const save: SavedTurnGame = {
+          kind: 'turn',
           playerIds: [id0, id1],
           history: session.history,
           resignedBy: session.resignedBy,

@@ -48,7 +48,7 @@ export function removeProfile(d: AppData, id: string): AppData {
     stats[gameId] = Object.fromEntries(Object.entries(perPlayer).filter(([pid]) => pid !== id));
   }
   const saves = Object.fromEntries(
-    Object.entries(d.saves).filter(([, s]) => !s.playerIds.includes(id)),
+    Object.entries(d.saves).filter(([, s]) => (s.kind === 'turn' ? !s.playerIds.includes(id) : s.profileId !== id)),
   );
   return { ...d, profiles: d.profiles.filter((p) => p.id !== id), stats, saves };
 }
