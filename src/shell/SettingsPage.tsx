@@ -246,6 +246,24 @@ export function SettingsPage({ onHome }: { onHome: () => void }): JSX.Element {
           <span>도움 표시</span>
           <span className="toggle__state">{settings.showHints ? '켜짐' : '꺼짐'}</span>
         </label>
+        <label className="toggle">
+          <input
+            type="checkbox"
+            checked={settings.showTimer}
+            onChange={(e) => setSetting({ showTimer: e.target.checked })}
+          />
+          <span>시간 보이기</span>
+          <span className="toggle__state">{settings.showTimer ? '켜짐' : '꺼짐'}</span>
+        </label>
+        <label className="toggle">
+          <input
+            type="checkbox"
+            checked={settings.showMistakes}
+            onChange={(e) => setSetting({ showMistakes: e.target.checked })}
+          />
+          <span>실수 표시</span>
+          <span className="toggle__state">{settings.showMistakes ? '켜짐' : '꺼짐'}</span>
+        </label>
       </section>
 
       <section className="panel pages__group" aria-labelledby="set-profiles">

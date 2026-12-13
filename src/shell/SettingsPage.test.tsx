@@ -24,6 +24,14 @@ describe('SettingsPage', () => {
     expect(saved().settings.sound).toBe(false);
   });
 
+  it('시간 보이기·실수 표시 스위치를 끄면 settings에 false로 저장', async () => {
+    renderPage();
+    await userEvent.click(screen.getByRole('checkbox', { name: /시간 보이기/ }));
+    await userEvent.click(screen.getByRole('checkbox', { name: /실수 표시/ }));
+    expect(saved().settings.showTimer).toBe(false);
+    expect(saved().settings.showMistakes).toBe(false);
+  });
+
   it('볼륨을 바꾸면 저장한다', () => {
     renderPage();
     fireEvent.change(screen.getByRole('slider', { name: '볼륨' }), { target: { value: '0.3' } });
