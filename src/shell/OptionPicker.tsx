@@ -1,18 +1,26 @@
 import { useState, type JSX } from 'react';
 import type { OptionSpec } from '../core/types';
 
-/** 게임 시작 전에 난이도 같은 옵션을 고르는 화면. 처음에는 기본값이 골라져 있다. */
+/** 게임 시작 전에 난이도 같은 옵션을 고르는 화면. 처음에는 기본값(또는 넘겨준 이전 선택)이 골라져 있다. */
 export function OptionPicker({
   options,
+  initial,
   onStart,
   onBack,
 }: {
   options: OptionSpec[];
+  /** 이전에 하던 게임의 선택. 없거나 모르는 값이면 기본값 */
+  initial?: Record<string, string>;
   onStart: (values: Record<string, string>) => void;
   onBack: () => void;
 }): JSX.Element {
   const [values, setValues] = useState<Record<string, string>>(() =>
-    Object.fromEntries(options.map((o) => [o.id, o.default])),
+    Object.fromEntries(
+      options.map((o) => {
+        const prev = initial?.[o.id];
+        return [o.id, o.choices.some((c) => c.value === prev) && prev !== undefined ? prev : o.default];
+      }),
+    ),
   );
 
   return (

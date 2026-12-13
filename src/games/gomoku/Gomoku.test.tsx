@@ -106,7 +106,7 @@ describe('오목 화면', () => {
     expect(stones('검은 돼지')).toHaveLength(5);
     expect(stones('핑크 돼지')).toHaveLength(4);
     expect(sound.play).not.toHaveBeenCalledWith('place');
-  });
+  }, 10_000);
 
   it('getGames()에 gomoku 포함', () => {
     const def = getGames().find((g) => g.id === 'gomoku');

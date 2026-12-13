@@ -109,7 +109,9 @@ export function Sudoku({ players, options, onExit, onSetup }: GameProps): JSX.El
     const after = sudokuRules.apply(puzzle, before, action);
     const done = completedUnits(puzzle, before, after);
     const wrong = showMistakes && puzzle.solution[action.cell] !== String(action.digit);
-    playSound(wrong ? 'oops' : done.length > 0 ? 'match' : 'place');
+    // 마지막 칸이면 완성 소리(win)가 따로 나므로 겹치지 않게 한다. 틀린 소리는 그대로.
+    if (wrong) playSound('oops');
+    else if (!sudokuRules.isSolved(puzzle, after)) playSound(done.length > 0 ? 'match' : 'place');
     if (done.length > 0) showFor('flash', done.flatMap((u) => geo.units[u]), FLASH_MS);
     return after;
   };
@@ -138,7 +140,10 @@ export function Sudoku({ players, options, onExit, onSetup }: GameProps): JSX.El
     setSaid({ text: hintMessage(hint, geo), expression: 'thinking', key: stateKey(after) });
     if (hint.kind === 'single') {
       setSelected(hint.step.cell);
-      showFor('hint', [...geo.units[hint.step.unit], hint.step.cell], HINT_MARK_MS);
+      // 그 칸에 못 들어가는 숫자들이 보이도록, 가로·세로·상자 이웃을 모두 강조한다
+      const area =
+        hint.step.technique === 'nakedSingle' ? geo.peers[hint.step.cell] : geo.units[hint.step.unit];
+      showFor('hint', [...area, hint.step.cell], HINT_MARK_MS);
     } else if (hint.kind === 'wrong' || hint.kind === 'reveal') {
       setSelected(hint.cell);
       showFor('hint', [hint.cell], HINT_MARK_MS);

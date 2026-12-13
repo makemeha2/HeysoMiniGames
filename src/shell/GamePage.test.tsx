@@ -186,4 +186,17 @@ describe('GamePage', () => {
     await user.click(screen.getByRole('button', { name: '시작' }));
     expect(screen.getByText('판: 아이 · hard')).toBeInTheDocument();
   });
+
+  it('게임에서 다시 고르러 오면 하던 옵션이 골라져 있고, 처음 고를 때는 기본값이다', async () => {
+    const user = userEvent.setup();
+    seed();
+    renderPage('puz');
+    await pickKid(user);
+    expect(screen.getByRole('button', { name: '쉬움' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('button', { name: '보통' }));
+    await user.click(screen.getByRole('button', { name: '시작' }));
+    await user.click(await screen.findByRole('button', { name: '다시 고르기' }));
+    expect(screen.getByRole('button', { name: '보통' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: '쉬움' })).toHaveAttribute('aria-pressed', 'false');
+  });
 });

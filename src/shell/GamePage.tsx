@@ -9,7 +9,7 @@ import { PlayerPicker } from './PlayerPicker';
 
 type Step =
   | { step: 'pick' }
-  | { step: 'options'; players: Profile[] }
+  | { step: 'options'; players: Profile[]; initial?: Record<string, string> }
   | { step: 'play'; players: Profile[]; options: Record<string, string> };
 
 export function GamePage({ gameId, onExit }: { gameId: string; onExit: () => void }): JSX.Element | null {
@@ -43,7 +43,7 @@ export function GamePage({ gameId, onExit }: { gameId: string; onExit: () => voi
         players={players}
         options={options}
         onExit={onExit}
-        onSetup={() => setState(hasOptions ? { step: 'options', players } : { step: 'pick' })}
+        onSetup={() => setState(hasOptions ? { step: 'options', players, initial: options } : { step: 'pick' })}
       />
     );
   }
@@ -59,12 +59,13 @@ export function GamePage({ gameId, onExit }: { gameId: string; onExit: () => voi
   );
 
   if (state.step === 'options') {
-    const { players } = state;
+    const { players, initial } = state;
     return (
       <div className="page game-setup">
         {header}
         <OptionPicker
           options={def.options ?? []}
+          initial={initial}
           onStart={(options) => startNew(players, options)}
           onBack={() => setState({ step: 'pick' })}
         />

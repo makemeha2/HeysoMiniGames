@@ -169,6 +169,24 @@ describe('스도쿠 화면', () => {
     expect(stored().saves.sudoku).toMatchObject({ kind: 'puzzle', hintUsed: true });
   });
 
+  it('힌트: 이 칸에 들어갈 숫자가 하나뿐이면 가로·세로·상자 이웃을 모두 강조한다', async () => {
+    // 3행 6열의 답 4는 줄 하나만으로는 못 정하고, 이웃에 보이는 숫자들로만 정해진다
+    const NAKED6: SudokuPuzzle = {
+      level: 'p6',
+      size: 6,
+      givens: '100006000000000000000231000005600000',
+      solution: SOLUTION6,
+    };
+    const { user } = setup(NAKED6);
+    await user.click(screen.getByRole('button', { name: '힌트' }));
+    expect(bubble()).toHaveTextContent('이 칸에 들어갈 수 있는 숫자는 4뿐이야!');
+    expect(cellAt(3, 6)).toHaveClass('sudoku-cell--hint');
+    expect(cellAt(3, 1)).toHaveClass('sudoku-cell--hint'); // 가로줄
+    expect(cellAt(1, 6)).toHaveClass('sudoku-cell--hint'); // 세로줄
+    expect(cellAt(4, 4)).toHaveClass('sudoku-cell--hint'); // 상자
+    expect(cellAt(1, 1)).not.toHaveClass('sudoku-cell--hint'); // 이웃이 아님
+  });
+
   it('힌트: 틀린 숫자가 있으면 "이 칸 숫자를 다시 볼까?"이고 판은 그대로다', async () => {
     const { user } = setup(BASE4, { showMistakes: false });
     await user.click(cellAt(2, 2));
@@ -206,8 +224,10 @@ describe('스도쿠 화면', () => {
   it('마지막 칸을 채우면 결과 화면이 뜨고 기록 화면용 puzzleStats가 오른다', async () => {
     const { user } = setup(LAST4);
     await user.click(pad(1));
-    expect(sound.play).toHaveBeenCalledWith('match');
+    // 마지막 칸은 완성 소리만 난다(줄 완성 소리와 겹치지 않는다)
     expect(sound.play).toHaveBeenCalledWith('win');
+    expect(sound.play).not.toHaveBeenCalledWith('match');
+    expect(sound.play).not.toHaveBeenCalledWith('place');
     expect(cellAt(1, 1)).toHaveClass('sudoku-cell--flash');
     expect(mascotFace()).toHaveAttribute('data-expression', 'joy');
 
