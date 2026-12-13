@@ -14,6 +14,17 @@ export interface TurnBasedRules<S, M> {
   isValidState?(s: unknown): s is S;
 }
 
+// 1인 퍼즐 규칙. P = 문제(처음 판과 답), S = 지금 판, A = 한 번의 행동
+export interface PuzzleRules<P, S, A> {
+  create(options: Record<string, string>, random: () => number): P;
+  start(p: P): S;
+  apply(p: P, s: S, a: A): S; // 바뀌지 않으면 같은 객체
+  isSolved(p: P, s: S): boolean;
+  // 저장소에서 읽은 값이 이 게임의 문제/판 모양인지
+  isValidPuzzle(v: unknown): v is P;
+  isValidState(p: P, v: unknown): v is S;
+}
+
 export interface Profile {
   id: string;
   name: string;
