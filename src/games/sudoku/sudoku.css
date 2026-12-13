@@ -1,0 +1,175 @@
+/* ── 스도쿠 ─────────────────────────────────
+   판은 남은 높이(상단바·숫자판·여백을 뺀 화면 높이)와 남은 너비(마스코트 자리를 뺀 화면 너비) 중
+   짧은 쪽에 맞춘 정사각형이다. 1366×768에서 스크롤 없이 다 보인다. */
+
+.sudoku-board {
+  --line: var(--ink);
+  --thin: color-mix(in srgb, var(--ink) 28%, var(--paper));
+  --user-ink: #2f6597;
+  --mistake-ink: #c4302b;
+
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  grid-template-rows: repeat(var(--n), 1fr);
+  width: max(240px, min(100dvh - 232px, 100vw - 470px, 760px));
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--paper);
+  border: 4px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 6px 0 var(--pink);
+  container-type: inline-size;
+  user-select: none;
+}
+
+.sudoku-row {
+  display: contents;
+}
+
+.sudoku-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  font-size: calc(100cqw / var(--n) * 0.58);
+  line-height: 1;
+  color: var(--ink);
+  background: var(--paper);
+  border-right: 1px solid var(--thin);
+  border-bottom: 1px solid var(--thin);
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.sudoku-row:last-child .sudoku-cell {
+  border-bottom: none;
+}
+
+.sudoku-row .sudoku-cell:last-child {
+  border-right: none;
+}
+
+/* 상자 경계는 굵게 */
+.sudoku-cell--box-right {
+  border-right: 3px solid var(--line);
+}
+
+.sudoku-cell--box-bottom {
+  border-bottom: 3px solid var(--line);
+}
+
+.sudoku-cell--user {
+  color: var(--user-ink);
+}
+
+/* 고른 칸의 줄·세로줄·상자는 옅게, 같은 숫자는 진하게 */
+.sudoku-cell--area {
+  background: color-mix(in srgb, var(--pink) 16%, var(--paper));
+}
+
+.sudoku-cell--same {
+  background: color-mix(in srgb, var(--pink) 55%, var(--paper));
+}
+
+.sudoku-cell--selected {
+  background: var(--pink);
+  box-shadow: inset 0 0 0 3px var(--pink-deep);
+}
+
+.sudoku-cell:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 4px var(--ink);
+}
+
+.sudoku-cell--mistake {
+  color: var(--mistake-ink);
+  background-image: linear-gradient(color-mix(in srgb, var(--mistake-ink) 14%, transparent), transparent);
+}
+
+.sudoku-cell--hint {
+  background: var(--sky);
+}
+
+.sudoku-cell--hint.sudoku-cell--selected {
+  box-shadow: inset 0 0 0 4px #4a9cc7;
+}
+
+.sudoku-cell--flash {
+  animation: sudoku-flash 0.8s ease-out;
+}
+
+@keyframes sudoku-flash {
+  0% {
+    background: #ffe27a;
+  }
+  60% {
+    background: #fff1b8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sudoku-cell--flash {
+    animation: none;
+    background: #fff1b8;
+  }
+}
+
+.sudoku-cell__value {
+  pointer-events: none;
+}
+
+/* 메모: 칸 안의 작은 후보 숫자(상자 모양대로 늘어놓는다) */
+.sudoku-cell__notes {
+  position: absolute;
+  inset: 6%;
+  display: grid;
+  grid-template-columns: repeat(var(--box-cols), 1fr);
+  grid-template-rows: repeat(var(--box-rows), 1fr);
+  place-items: center;
+  font-size: calc(100cqw / var(--n) * 0.27);
+  color: color-mix(in srgb, var(--ink) 80%, var(--paper));
+  pointer-events: none;
+}
+
+/* ── 마스코트 ── */
+.sudoku-side {
+  width: 360px;
+}
+
+/* ── 숫자판 ── */
+.sudoku-pad {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.sudoku-pad__digit {
+  min-width: 56px;
+  padding: 6px 10px;
+  font-size: 1.7rem;
+  line-height: 1.1;
+}
+
+.sudoku-pad__digit--done {
+  opacity: 0.4;
+}
+
+.sudoku-pad__erase {
+  margin-left: 12px;
+  font-size: 1.3rem;
+}
+
+/* 메모 모드가 켜져 있으면 버튼을 눌린 모양으로 */
+.sudoku-memo[aria-pressed='true'] {
+  background: var(--pink);
+  border-color: var(--pink-deep);
+  box-shadow: 0 4px 0 var(--pink-deep);
+}
+
+.sudoku-rules-picture {
+  display: block;
+  margin: 0 auto;
+}
