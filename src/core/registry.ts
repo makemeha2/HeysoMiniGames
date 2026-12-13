@@ -32,3 +32,11 @@ export function getGames(): GameDefinition[] {
 export function getGame(id: string): GameDefinition | undefined {
   return getGames().find((g) => g.id === id);
 }
+
+/** 고른 옵션 값의 이름을 " · "로 이어 붙인다(예: "9×9 · 쉬움"). */
+export function optionLabel(def: GameDefinition, options: Record<string, string>): string {
+  return (def.options ?? [])
+    .map((spec) => spec.choices.find((c) => c.value === (options[spec.id] ?? spec.default))?.label)
+    .filter((l): l is string => l !== undefined)
+    .join(' · ');
+}

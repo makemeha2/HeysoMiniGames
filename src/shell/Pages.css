@@ -209,3 +209,32 @@
   line-height: 1.5;
   text-align: center;
 }
+
+/* 게임 옵션 고르기 */
+.option-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.option-picker__label {
+  font-size: 1.6rem;
+  margin-bottom: 12px;
+}
+
+.option-picker__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.option-picker__choice {
+  min-width: 120px;
+  font-size: 1.5rem;
+  padding: 16px 24px;
+}
+
+.option-picker__choice[aria-pressed='true'] {
+  background: var(--pink-soft);
+  outline: 4px solid var(--ink);
+}

@@ -20,9 +20,20 @@ export interface Profile {
   color: string;
 }
 
+// 게임이 시작 전에 고르게 하는 옵션(난이도 등)
+export interface OptionSpec {
+  id: string;
+  label: string;
+  choices: { value: string; label: string }[];
+  default: string;
+}
+
 export interface GameProps {
   players: Profile[];
+  options: Record<string, string>;
   onExit: () => void;
+  // 같은 플레이어로 옵션 고르기 단계로 돌아간다(옵션이 없는 게임이면 플레이어 고르기로)
+  onSetup: () => void;
 }
 
 export interface GameDefinition {
@@ -34,5 +45,7 @@ export interface GameDefinition {
   description: string; // 한 줄 소개
   rulesHelp: string; // 규칙 설명(문단은 빈 줄로 구분)
   Icon: ComponentType<{ size: number }>;
+  options?: OptionSpec[];
+  RulesPicture?: ComponentType; // 규칙 창에 넣는 그림
   Component: ComponentType<GameProps>;
 }

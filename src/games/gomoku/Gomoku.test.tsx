@@ -17,7 +17,7 @@ function setup() {
   const user = userEvent.setup();
   render(
     <AppDataProvider>
-      <gomoku.Component players={[MOM, KID]} onExit={vi.fn()} />
+      <gomoku.Component players={[MOM, KID]} options={{}} onExit={vi.fn()} onSetup={vi.fn()} />
     </AppDataProvider>,
   );
   return { user };

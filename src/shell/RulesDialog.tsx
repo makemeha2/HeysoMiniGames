@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type JSX } from 'react';
+import { useEffect, useId, useRef, type JSX, type ReactNode } from 'react';
 import { FrameIcon } from './FrameIcon';
 
 /**
@@ -8,10 +8,12 @@ import { FrameIcon } from './FrameIcon';
 export function RulesDialog({
   name,
   rulesHelp,
+  picture,
   onClose,
 }: {
   name: string;
   rulesHelp: string;
+  picture?: ReactNode;
   onClose: () => void;
 }): JSX.Element {
   const ref = useRef<HTMLDialogElement>(null);
@@ -37,6 +39,7 @@ export function RulesDialog({
           <p key={p}>{p}</p>
         ))}
       </div>
+      {picture && <div className="frame-rules__picture">{picture}</div>}
       <p className="frame-rules__keys">
         단축키: <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기 · <kbd>Esc</kbd> 홈으로 · <kbd>F1</kbd> 규칙
       </p>

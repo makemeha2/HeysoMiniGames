@@ -73,7 +73,7 @@ export function TurnGameFrame({
   onExit,
   children,
 }: {
-  def: Pick<GameDefinition, 'name' | 'rulesHelp'>;
+  def: Pick<GameDefinition, 'name' | 'rulesHelp' | 'RulesPicture'>;
   players: [Profile, Profile];
   game: TurnGame<unknown, unknown>;
   pieceFor: (i: PlayerIndex) => ReactNode;
@@ -217,7 +217,14 @@ export function TurnGameFrame({
           onClose={close}
         />
       )}
-      {dialog === 'rules' && <RulesDialog name={def.name} rulesHelp={def.rulesHelp} onClose={close} />}
+      {dialog === 'rules' && (
+        <RulesDialog
+          name={def.name}
+          rulesHelp={def.rulesHelp}
+          picture={def.RulesPicture && <def.RulesPicture />}
+          onClose={close}
+        />
+      )}
     </div>
   );
 }
