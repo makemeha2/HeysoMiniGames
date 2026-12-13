@@ -14,7 +14,8 @@
 
 - 모든 화면 문구는 한글로, 고학년 눈높이로 쓴다. 완전 오프라인, 서버·분석 도구 없음, 새 npm 의존성 없음
 - 명령 실행 전 Node 활성화(PowerShell): `fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression; fnm use 26`
-- **건드리지 않는 파일:** `index.html`, `src/shell/HomePage.tsx`의 제목, `vite.config.ts`의 manifest 이름. 사용자가 커밋하지 않은 제목 변경이 있다. 그래서 `src/App.test.tsx > 앱 제목이 보인다` 1개는 이 계획을 시작할 때부터 실패한다. 이 테스트는 고치지 말고, 이 실패 하나만 "예상된 실패"로 본다. 커밋할 때는 자기 파일만 `git add`한다(`git add -A` 금지)
+- **건드리지 않는 파일:** `index.html`, `src/shell/HomePage.tsx`의 제목, `vite.config.ts`의 manifest 이름. 사용자가 커밋하지 않은 제목 변경이 있다. 그래서 `src/App.test.tsx > 앱 제목이 보인다` 1개는 이 계획을 시작할 때부터 실패한다. 이 테스트는 고치지 말고, 이 실패 하나만 "예상된 실패"로 본다. 시작 시점에 `npx tsc -b`, `npm run lint`(경고 1개, 오류 0), `npm run build`(precache 1914 KiB)는 모두 통과한다
+- **커밋 규칙:** 각 Task의 커밋 단계에서는 `git status`로 그 Task에서 바꾼 파일을 모두 확인하고 그 파일들을 `git add`한다. Files 목록에 없더라도 기존 테스트가 새 타입 때문에 바뀌었으면 함께 넣는다. `index.html`, `src/shell/HomePage.tsx`, `vite.config.ts`, `.claude/`는 절대 넣지 않는다. `git add -A`와 `git add .`는 쓰지 않는다
 - 브랜치: `feat/plan4-sudoku` (설계 문서 커밋이 이미 있다)
 - 난이도 id와 이름(정확히 이 문구): `p4` "4×4 연습", `p6` "6×6 연습", `easy` "9×9 쉬움", `medium` "9×9 보통", `hard` "9×9 어려움". 기본 선택은 `p4`
 - 상자 모양: 4×4는 2행×2열, 6×6은 2행×3열, 9×9는 3행×3열
@@ -31,7 +32,7 @@
 2. **저장 하나만 깨진 경우:** `saves` 안의 한 항목이 모르는 `kind`이거나 모양이 틀리면, 그 항목만 버리고 프로필·전적·다른 저장은 남긴다(지금은 전체가 초기화된다) → Task 1 테스트
 3. **꽉 찼지만 틀린 판:** 빈칸이 없는데 겹치는 숫자가 있으면 다 푼 것으로 치지 않는다. 결과 화면도 띄우지 않는다. 마스코트가 "다 채웠는데 어딘가 숫자가 겹쳐! 힌트로 찾아볼까?"라고 말한다. 실수 표시를 꺼도 같다 → Task 8, Task 9 테스트
 4. **틀린 숫자가 있는 판에서 힌트:** 틀린 칸을 짚기만 하고 채우지 않는다. 그래도 "힌트 사용"으로 친다 → Task 8, Task 4 테스트
-5. **창이 가려졌다가 다시 열림, 새로고침:** 창이 가려진 동안 시간은 멈춘다. 새로고침하면 경과 시간, 힌트 사용 여부, 판이 그대로 이어진다. 다 푼 판은 StrictMode에서도 기록이 한 번만 남는다 → Task 4 테스트
+5. **창이 가려졌다가 다시 열림, 새로고침, 다 푼 뒤 나가기:** 창이 가려진 동안 시간은 멈춘다. 새로고침하면 경과 시간, 힌트 사용 여부, 판이 그대로 이어진다. 다 푼 판은 StrictMode에서도 기록이 한 번만 남는다. 다 푼 뒤 홈이나 "다른 난이도"로 나가도 언마운트나 `visibilitychange` 때의 저장이 끝난 판을 되살리지 않는다. 다음에 들어와도 "이어서 하기"가 뜨지 않는다 → Task 4 테스트
 
 ---
 
@@ -39,7 +40,7 @@
 
 **Files:**
 - Modify: `src/core/storage.ts`, `src/core/useTurnGame.ts`(저장 쓰기/비교), `src/core/profiles.ts`(`removeProfile`의 저장 필터만), `src/shell/GamePage.tsx`(이어서 하기에서 `kind === 'turn'`만 보기)
-- Test: `src/core/storage.test.ts`(기존 기대값 갱신 + 새 테스트)
+- Test: `src/core/storage.test.ts`(기존 기대값 갱신 + 새 테스트). 저장 모양이나 `version: 1`을 직접 쓰는 기존 테스트도 새 타입에 맞게 고친다: `src/core/profiles.test.ts`, `src/core/useTurnGame.test.tsx`(저장된 값에 `kind: 'turn'`), `src/shell/GamePage.test.tsx`, `src/core/sound.test.ts`, `src/shell/ErrorBoundary.test.tsx`(`Settings`에 새 키). `version: 1`로 심는 테스트는 그대로 두어도 변환 덕분에 통과해야 하며, 그것 자체가 변환 테스트 역할을 한다
 
 **Interfaces:**
 - Produces (모두 `src/core/storage.ts`):
@@ -110,7 +111,7 @@ it('v2 데이터를 쓴 뒤 v1 데이터를 다시 읽어도 프로필과 전적
 - [ ] **Step 3: 구현** — `storage.ts`의 타입과 `defaultData`(`puzzleStats: {}`)를 바꾼다. `parseSettings`에 새 키 두 개를 기본값과 함께 넣는다. v1→v2 변환은 v1 저장마다 `kind: 'turn'`을 붙이고 `puzzleStats: {}`를 넣는다. `validate`는 저장 항목을 하나씩 검사해서 올바르지 않은 항목만 뺀다(`isSavedTurnGame`, `isSavedPuzzleGame`). 퍼즐 저장의 `elapsedMs`는 0 이상 유한수, `options` 값은 모두 문자열이어야 한다
 - [ ] **Step 4: 호출하는 곳 고치기** — `useTurnGame.ts`: `isPairSave`가 `save.kind === 'turn'`도 확인하게 하고, 저장할 때 `kind: 'turn'`을 넣는다. `withoutSave`는 storage에서 import한다. `profiles.ts` `removeProfile`: 턴 저장은 `playerIds.includes(id)`로, 퍼즐 저장은 `profileId === id`로 지운다(퍼즐 기록 정리는 Task 2). `GamePage.tsx`: `save?.kind === 'turn'`일 때만 지금의 이어서 하기를 보여 준다
 - [ ] **Step 5:** `npx vitest run` → `App.test.tsx`의 예상된 실패 1개 말고는 모두 PASS. `npx tsc -b` 오류 없음
-- [ ] **Step 6: 커밋** — `git add src/core/storage.ts src/core/storage.test.ts src/core/useTurnGame.ts src/core/profiles.ts src/shell/GamePage.tsx` 후 `git commit -m "feat: 데이터 v2 — 변환 단계, 저장 묶음, 퍼즐 기록, 새 설정"`
+- [ ] **Step 6: 커밋** — Global Constraints의 커밋 규칙대로 바꾼 파일을 넣고 `git commit -m "feat: 데이터 v2 — 변환 단계, 저장 묶음, 퍼즐 기록, 새 설정"`
 
 ---
 
@@ -163,13 +164,13 @@ it('프로필을 지우면 그 사람의 퍼즐 저장과 퍼즐 기록도 지�
 **Files:**
 - Modify: `src/core/types.ts`, `src/shell/GamePage.tsx`, `src/shell/RulesDialog.tsx`, `src/shell/TurnGameFrame.tsx`(`RulesDialog`에 그림 넘기기만), `src/games/gomoku/Gomoku.tsx`(새 `GameProps`에 맞추기만), `src/shell/Pages.css`
 - Create: `src/shell/OptionPicker.tsx`
-- Test: `src/shell/GamePage.test.tsx`, `src/shell/OptionPicker.test.tsx`
+- Test: `src/shell/GamePage.test.tsx`, `src/shell/OptionPicker.test.tsx`. `GameProps`를 만드는 기존 테스트(`src/games/gomoku/Gomoku.test.tsx` 등)에도 `options: {}`와 `onSetup`을 넣는다
 
 **Interfaces:**
 - Produces (`types.ts`):
   - `interface OptionSpec { id: string; label: string; choices: { value: string; label: string }[]; default: string }`
   - `GameDefinition`에 `options?: OptionSpec[]`, `RulesPicture?: ComponentType` 추가
-  - `interface GameProps { players: Profile[]; options: Record<string, string>; onExit: () => void; onSetup: () => void }`. `onSetup`은 프로필·옵션 고르기 화면으로 돌아간다(결과 화면의 "다른 난이도"용)
+  - `interface GameProps { players: Profile[]; options: Record<string, string>; onExit: () => void; onSetup: () => void }`. `onSetup`은 **같은 플레이어로 옵션 고르기 단계**로 돌아간다(결과 화면의 "다른 난이도"용). 옵션이 없는 게임이면 플레이어 고르기로 돌아간다
   - `optionLabel(def: GameDefinition, options: Record<string, string>): string`: 고른 값의 `label`을 " · "로 잇는다(예: "9×9 쉬움")
 - Produces (`OptionPicker.tsx`): `OptionPicker({ options: OptionSpec[], onStart: (values: Record<string, string>) => void, onBack: () => void })`. 선택지마다 큰 버튼(`aria-pressed`)을 두고, 처음에는 `default`가 골라져 있다. "시작" 버튼과 "뒤로" 버튼이 있다
 - `RulesDialog`에 `picture?: ReactNode` prop을 추가한다. 글 아래, 단축키 줄 위에 그린다
@@ -192,7 +193,7 @@ it('퍼즐 게임을 새로 시작하면 이전 퍼즐 저장을 지운다', asy
   // 위 seed에서 프로필 고르기 → 옵션 → 시작 → localStorage의 saves.puz 없음
 });
 
-it('onSetup을 부르면 고르기 화면으로 돌아간다', async () => { /* 컴포넌트의 '다시 고르기' 버튼 → '누가 놀까?' */ });
+it('onSetup을 부르면 같은 플레이어로 옵션 고르기로 돌아간다', async () => { /* 컴포넌트의 '다시 고르기' 버튼 → 난이도 선택지가 보이고, 다시 시작하면 '판: 아이 · …' */ });
 ```
 
   `OptionPicker.test.tsx`: 기본 선택이 `aria-pressed="true"`인지, 다른 선택지를 누르고 "시작"을 누르면 `onStart({ level: 'medium' })`가 불리는지 확인한다.
@@ -258,10 +259,11 @@ it('bestTime: false면 result.bestEligible이 false이고 bestMs는 null로 남�
 it('행동마다 SavedPuzzleGame을 저장하고, 다시 마운트하면 판·elapsedMs·hintUsed가 이어진다', ...);
 it('같은 프로필의 저장이 아니거나 isValidPuzzle/isValidState를 통과하지 못하면 새 판을 만들고 저장을 지운다', ...);
 it('다 푼 판은 저장을 지운다', ...);
+it('다 푼 뒤 visibilitychange(hidden)와 언마운트가 일어나도 saves[gameId]는 undefined로 남는다', ...);
 ```
 
 - [ ] **Step 2:** `npx vitest run src/core` → FAIL
-- [ ] **Step 3: 구현** — `useTurnGame`과 같은 짜임으로 만든다(규칙은 ref로 읽기, `latest` ref로 `act`의 결과를 바로 돌려주기, `recordedFor` ref로 기록 한 번만). 시간 재기: 돌고 있는 동안(`!solved && !paused && !document.hidden`) 1초 `setInterval`이 `Date.now()` 차이를 더한다. `visibilitychange`를 듣는다. 저장은 세션이 바뀔 때와 `pause`, `visibilitychange`(hidden), 언마운트 때 `elapsedMs`와 함께 쓴다. 매초 쓰지는 않는다. 다 풀면 `bestBefore`로 이전 최고를 읽고, `recordPuzzleSolve(d, gameId, profile.id, recordKey, { elapsedMs, bestEligible: bestTime && !hintUsed })`를 부른다. 그 값으로 `result`를 만든다
+- [ ] **Step 3: 구현** — `useTurnGame`과 같은 짜임으로 만든다(규칙은 ref로 읽기, `latest` ref로 `act`의 결과를 바로 돌려주기, `recordedFor` ref로 기록 한 번만). 시간 재기: 돌고 있는 동안(`!solved && !paused && !document.hidden`) 1초 `setInterval`이 `Date.now()` 차이를 더한다. `visibilitychange`를 듣는다. 저장은 세션이 바뀔 때와 `pause`, `visibilitychange`(hidden), 언마운트 때 `elapsedMs`와 함께 쓴다. 매초 쓰지는 않는다. **모든 저장 경로는 다 푼 세션이면 쓰지 않는다**(최신 세션을 ref로 읽어 확인한다). 다 풀면 `bestBefore`로 이전 최고를 읽고, `recordPuzzleSolve(d, gameId, profile.id, recordKey, { elapsedMs, bestEligible: bestTime && !hintUsed })`를 부른다. 그 값으로 `result`를 만든다
 - [ ] **Step 4:** `npx vitest run src/core` → PASS
 - [ ] **Step 5: 커밋** — `feat: 1인 퍼즐 세션(되돌리기, 힌트 표시, 타이머, 저장, 기록)`
 
@@ -271,7 +273,7 @@ it('다 푼 판은 저장을 지운다', ...);
 
 **Files:**
 - Create: `src/shell/PuzzleFrame.tsx`, `src/shell/PuzzleFrame.css`, `src/shell/PuzzleResult.tsx`
-- Modify: `src/shell/FrameIcon.tsx`(아이콘 `pause`, `play`, `bulb`(힌트), `pencil`(메모), `clock` 추가)
+- Modify: `src/shell/FrameIcon.tsx`(아이콘 `pause`, `play`, `bulb`(힌트), `pencil`(메모), `clock` 추가), `src/shell/TurnGameFrame.tsx`(`ConfirmDialog`를 export만 한다)
 - Test: `src/shell/PuzzleFrame.test.tsx`
 
 **Interfaces:**
@@ -359,7 +361,12 @@ it('findSingle: 상자 안에서 7이 갈 곳이 한 칸뿐이면 hiddenSingle�
     - 값: `p4` 4×4 basic false [6, 8], `p6` 6×6 basic false [12, 16], `easy` 9 basic true [36, 40], `medium` 9 medium true [27, 32], `hard` 9 hard true [22, 28]. 라벨은 Global Constraints 문구를 쓴다. `hard`를 범위 안에서 충분히 만들지 못하면 하한을 낮춰도 된다. 그 경우 커밋 메시지에 적는다
   - `shuffle.ts`: `interface RawPuzzle { q: string; a: string }`, `shufflePuzzle(p: RawPuzzle, size: Size, random: () => number): RawPuzzle`. 설계 문서 5.3 표를 따른다. 문제와 정답에 같은 변환을 적용한다. **6×6에는 전치와 90° 회전을 쓰지 않는다**
   - `puzzles.json` 모양: `Record<Level, RawPuzzle[]>`. 개수: `p4` 50, `p6` 100, `easy`·`medium`·`hard` 각 200. 같은 단계 안에 같은 문제가 없어야 한다
-  - `scripts/generate-sudoku.ts`: 시드가 있는 난수(예: mulberry32, 시드는 인자로, 기본값 고정)를 쓴다. 정답 판을 무작위로 채운다. 해가 하나로 유지되는 동안 무작위 순서로 숫자를 지운다. 주어진 숫자가 범위 안에 있고 `grade`가 그 단계의 `tier`와 같을 때만 넣는다. 결과를 `src/games/sudoku/puzzles.json`에 쓴다
+  - `scripts/generate-sudoku.ts`: 시드가 있는 난수(예: mulberry32, 시드는 인자로, 기본값 고정)를 쓴다. 퍼즐 하나는 이렇게 만든다(단순히 "해가 하나인 동안 계속 지우기"를 하면 9×9가 22~27개 근처의 최소 퍼즐까지 내려가서 `easy`·`medium`·`p6`·`p4` 범위에 닿지 못한다)
+    1. 정답 판을 무작위로 채운다
+    2. 그 단계의 `givens` 범위 안에서 목표 개수를 무작위로 정한다
+    3. 칸을 무작위 순서로 돌며 지운다. 지웠을 때 `countSolutions`가 1이 아니면 되살리고 다음 칸으로 간다. 남은 숫자가 목표에 닿으면 멈춘다(모든 칸을 돌아도 못 닿으면 이번 시도는 버린다)
+    4. `grade`가 그 단계의 `tier`와 같고 이미 뽑은 문제와 겹치지 않을 때만 넣는다
+  - 단계마다 시도 횟수 상한(예: 필요한 개수 × 2000)을 둔다. 상한에 닿으면 그 단계 이름과 모인 개수를 출력하고 0이 아닌 코드로 끝낸다. 끝없이 돌지 않게 하기 위해서다. 결과는 `src/games/sudoku/puzzles.json`에 쓴다
 
 - [ ] **Step 1: 실패하는 테스트 작성**
 
