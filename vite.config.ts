@@ -12,8 +12,8 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['pig-icon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
       manifest: {
-        name: '헤이소 미니게임',
-        short_name: '헤이소',
+        name: '이혀니 오락실',
+        short_name: '이혀니 오락실',
         lang: 'ko',
         theme_color: '#F7A8C4',
         background_color: '#FFF6EC',

@@ -144,9 +144,26 @@ button {
 
 .home__title {
   font-size: 3rem;
-  color: var(--pink-deep);
-  text-shadow: 0 4px 0 var(--paper);
   letter-spacing: 0.02em;
+}
+
+/* "이혀니"는 진분홍, "오락실"은 하늘빛 파랑 — 크림 바탕에서 큰 글씨 대비 3:1 이상 */
+.home__title-name,
+.home__title-place {
+  display: inline-block;
+  text-shadow:
+    0 4px 0 var(--paper),
+    0 6px 8px var(--shadow);
+}
+
+.home__title-name {
+  color: #d4537f;
+  transform: rotate(-3deg);
+}
+
+.home__title-place {
+  color: #2f7fb5;
+  transform: rotate(2deg) translateY(2px);
 }
 
 .home__sections {
