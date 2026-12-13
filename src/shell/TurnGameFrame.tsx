@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type JSX, type ReactNo
 import type { GameDefinition, PlayerIndex, Profile } from '../core/types';
 import { useSound } from '../core/useSound';
 import type { TurnGame } from '../core/useTurnGame';
+import { ConfirmDialog } from './ConfirmDialog';
 import { FrameIcon } from './FrameIcon';
 import { ResultOverlay } from './ResultOverlay';
 import { RulesDialog } from './RulesDialog';
@@ -17,49 +18,6 @@ const CONFIRMS = {
   resign: { message: (name: string) => `${name}, 정말 기권할까요? 기권하면 진 걸로 기록돼요.`, yes: '기권할게요' },
   newGame: { message: () => '새 판을 시작할까요? 지금 판은 기록되지 않아요.', yes: '새 판 시작' },
 } as const;
-
-/** 예/아니요 확인 창. 열려 있는 동안만 그린다. 어느 쪽을 골라도(또는 Esc) close 이벤트로 닫힌다. */
-function ConfirmDialog({
-  message,
-  yes,
-  onYes,
-  onClose,
-}: {
-  message: string;
-  yes: string;
-  onYes: () => void;
-  onClose: () => void;
-}): JSX.Element {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = ref.current;
-    if (d && !d.open) d.showModal();
-  }, []);
-
-  return (
-    <dialog ref={ref} className="frame-dialog" aria-label={message} onClose={onClose}>
-      <p className="frame-dialog__message">{message}</p>
-      <div className="frame-dialog__actions">
-        {/* 실수로 Enter를 눌러도 괜찮도록 '아니요'에 먼저 초점을 둔다 */}
-        <button type="button" className="frame-btn" autoFocus onClick={() => ref.current?.close()}>
-          <FrameIcon name="close" />
-          <span>아니요</span>
-        </button>
-        <button
-          type="button"
-          className="frame-btn frame-btn--primary"
-          onClick={() => {
-            onYes();
-            ref.current?.close();
-          }}
-        >
-          <FrameIcon name="check" />
-          <span>{yes}</span>
-        </button>
-      </div>
-    </dialog>
-  );
-}
 
 /**
  * 2인 턴제 게임 공통 틀: 상단바(이름, 두 플레이어, 버튼), 결과 화면, 규칙 창, 단축키.
