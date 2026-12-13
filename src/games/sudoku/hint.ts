@@ -23,6 +23,11 @@ export function findHint(p: SudokuPuzzle, s: SudokuState): HintResult {
 
 const UNIT_NAME = { row: '가로줄', col: '세로줄', box: '상자' } as const;
 
+/** 숫자 읽는 소리에 맞는 주격 조사: 2(이), 4(사), 5(오), 9(구)는 받침이 없어 '가', 나머지는 '이' */
+export function subjectParticle(digit: number): '이' | '가' {
+  return digit === 2 || digit === 4 || digit === 5 || digit === 9 ? '가' : '이';
+}
+
 export function hintMessage(h: HintResult, geo: Geometry): string {
   switch (h.kind) {
     case 'wrong':
@@ -35,7 +40,7 @@ export function hintMessage(h: HintResult, geo: Geometry): string {
       const { digit, technique, unit } = h.step;
       const name = UNIT_NAME[geo.unitKinds[unit]];
       if (technique === 'lastInUnit') return `이 ${name}에는 ${digit}만 빠졌어!`;
-      if (technique === 'hiddenSingle') return `이 ${name}에서 ${digit}이 갈 곳은 여기뿐이야!`;
+      if (technique === 'hiddenSingle') return `이 ${name}에서 ${digit}${subjectParticle(digit)} 갈 곳은 여기뿐이야!`;
       return `이 칸에 들어갈 수 있는 숫자는 ${digit}뿐이야!`;
     }
   }

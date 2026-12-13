@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getGeometry, gridToString, parseGrid } from './geometry.ts';
-import { findHint, hintAction, hintMessage } from './hint.ts';
+import { findHint, hintAction, hintMessage, subjectParticle } from './hint.ts';
 import puzzles from './puzzles.json';
 import type { SudokuPuzzle, SudokuState } from './rules.ts';
 import type { RawPuzzle } from './shuffle.ts';
@@ -78,5 +78,16 @@ describe('hintMessage', () => {
     expect(hintMessage(single('hiddenSingle', 9), geo)).toBe('이 세로줄에서 7이 갈 곳은 여기뿐이야!');
     expect(hintMessage(single('hiddenSingle', 18), geo)).toBe('이 상자에서 7이 갈 곳은 여기뿐이야!');
     expect(hintMessage(single('nakedSingle', 0), geo)).toBe('이 칸에 들어갈 수 있는 숫자는 7뿐이야!');
+  });
+
+  it('hiddenSingle의 조사는 숫자 읽는 소리를 따른다: 2가, 7이', () => {
+    const two = { kind: 'single', step: { cell: 0, digit: 2, technique: 'hiddenSingle', unit: 0 } } as const;
+    expect(hintMessage(two, geo)).toBe('이 가로줄에서 2가 갈 곳은 여기뿐이야!');
+    expect(hintMessage(single('hiddenSingle', 0), geo)).toBe('이 가로줄에서 7이 갈 곳은 여기뿐이야!');
+  });
+
+  it('subjectParticle: 1~9마다 이/가', () => {
+    const got = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(subjectParticle).join('');
+    expect(got).toBe('이가이가가이이이가');
   });
 });
