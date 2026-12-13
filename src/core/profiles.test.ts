@@ -5,7 +5,9 @@ import {
   MAX_NAME,
   PROFILE_COLORS,
   addProfile,
+  bestBefore,
   newId,
+  recordPuzzleSolve,
   recordResult,
   removeProfile,
   renameProfile,
@@ -72,6 +74,49 @@ describe('profiles', () => {
     expect(r.stats.gomoku[b.id]).toEqual({ win: 0, loss: 1, draw: 1 });
     expect(r.stats.gomoku[c.id]).toEqual({ win: 0, loss: 0, draw: 1 });
     expect(Object.keys(r.saves)).toEqual(['bc', 'puzzleB']);
+  });
+
+  it('푼 수를 올리고, 자격이 있을 때만 더 빠른 시간을 최고 기록으로 둔다', () => {
+    let d = defaultData();
+    const id = d.profiles[0].id;
+    d = recordPuzzleSolve(d, 'sudoku', id, 'easy', { elapsedMs: 90000, bestEligible: true });
+    d = recordPuzzleSolve(d, 'sudoku', id, 'easy', { elapsedMs: 80000, bestEligible: false }); // 힌트 사용
+    d = recordPuzzleSolve(d, 'sudoku', id, 'easy', { elapsedMs: 95000, bestEligible: true });
+    expect(d.puzzleStats.sudoku[id].easy).toEqual({ solved: 3, bestMs: 90000 });
+    expect(bestBefore(d, 'sudoku', id, 'easy')).toBe(90000);
+    expect(bestBefore(d, 'sudoku', id, 'hard')).toBeNull();
+  });
+
+  it('연습 판처럼 자격이 없으면 bestMs는 null로 남는다', () => {
+    let d = defaultData();
+    const id = d.profiles[0].id;
+    d = recordPuzzleSolve(d, 'sudoku', id, 'p4', { elapsedMs: 20000, bestEligible: false });
+    expect(d.puzzleStats.sudoku[id].p4).toEqual({ solved: 1, bestMs: null });
+  });
+
+  it('recordPuzzleSolve는 입력 AppData를 변경하지 않는다', () => {
+    const d = defaultData();
+    const before = JSON.stringify(d);
+    recordPuzzleSolve(d, 'sudoku', d.profiles[0].id, 'easy', { elapsedMs: 1000, bestEligible: true });
+    expect(JSON.stringify(d)).toBe(before);
+  });
+
+  it('프로필을 지우면 그 사람의 퍼즐 저장과 퍼즐 기록도 지운다', () => {
+    let d = threePlayers();
+    const [a, b] = d.profiles;
+    d = recordPuzzleSolve(d, 'sudoku', a.id, 'easy', { elapsedMs: 50000, bestEligible: true });
+    d = recordPuzzleSolve(d, 'sudoku', b.id, 'easy', { elapsedMs: 70000, bestEligible: true });
+    d = {
+      ...d,
+      saves: {
+        sudoku: { kind: 'puzzle', profileId: a.id, options: {}, puzzle: {}, history: [], elapsedMs: 0, hintUsed: false },
+      },
+    };
+    expect(d.puzzleStats.sudoku[a.id]).toBeDefined();
+    const r = removeProfile(d, a.id);
+    expect(r.saves.sudoku).toBeUndefined();
+    expect(r.puzzleStats.sudoku[a.id]).toBeUndefined();
+    expect(r.puzzleStats.sudoku[b.id]).toEqual({ easy: { solved: 1, bestMs: 70000 } });
   });
 
   it('removeProfile은 프로필이 2명뿐이면 throw', () => {

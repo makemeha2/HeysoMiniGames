@@ -1,6 +1,6 @@
 import type { Outcome } from './types';
 import { MAX_NAME } from './profileLimits';
-import type { AppData, WLD } from './storage';
+import type { AppData, PuzzleRecord, WLD } from './storage';
 
 export { MAX_NAME };
 export const PROFILE_COLORS: string[] = [
@@ -50,7 +50,32 @@ export function removeProfile(d: AppData, id: string): AppData {
   const saves = Object.fromEntries(
     Object.entries(d.saves).filter(([, s]) => (s.kind === 'turn' ? !s.playerIds.includes(id) : s.profileId !== id)),
   );
-  return { ...d, profiles: d.profiles.filter((p) => p.id !== id), stats, saves };
+  const puzzleStats: AppData['puzzleStats'] = {};
+  for (const [gameId, perProfile] of Object.entries(d.puzzleStats)) {
+    puzzleStats[gameId] = Object.fromEntries(Object.entries(perProfile).filter(([pid]) => pid !== id));
+  }
+  return { ...d, profiles: d.profiles.filter((p) => p.id !== id), stats, puzzleStats, saves };
+}
+
+// 퍼즐을 푼 기록: 푼 수는 항상 올리고, 최고 기록은 자격이 있고 더 빠를 때만 바꾼다
+export function recordPuzzleSolve(
+  d: AppData,
+  gameId: string,
+  profileId: string,
+  recordKey: string,
+  run: { elapsedMs: number; bestEligible: boolean },
+): AppData {
+  const cur = d.puzzleStats[gameId]?.[profileId]?.[recordKey] ?? { solved: 0, bestMs: null };
+  const better = run.bestEligible && (cur.bestMs === null || run.elapsedMs < cur.bestMs);
+  const next: PuzzleRecord = { solved: cur.solved + 1, bestMs: better ? run.elapsedMs : cur.bestMs };
+  const perProfile = { ...(d.puzzleStats[gameId]?.[profileId] ?? {}), [recordKey]: next };
+  const perGame = { ...(d.puzzleStats[gameId] ?? {}), [profileId]: perProfile };
+  return { ...d, puzzleStats: { ...d.puzzleStats, [gameId]: perGame } };
+}
+
+// 이번 판 전의 최고 기록(없으면 null) — 새 기록 표시에 쓴다
+export function bestBefore(d: AppData, gameId: string, profileId: string, recordKey: string): number | null {
+  return d.puzzleStats[gameId]?.[profileId]?.[recordKey]?.bestMs ?? null;
 }
 
 export function recordResult(
