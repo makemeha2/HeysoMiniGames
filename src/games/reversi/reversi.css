@@ -1,0 +1,254 @@
+/* ── 리버시 ─────────────────────────────────
+   위에는 원판 수와 안내 띠, 아래 남은 공간에 판을 정사각형으로 맞춘다. */
+
+.reversi {
+  --felt: #9fd4a9;
+  --felt-edge: color-mix(in srgb, var(--felt) 70%, var(--ink));
+  --felt-line: color-mix(in srgb, var(--felt) 55%, var(--ink));
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ── 원판 수와 안내 ── */
+.reversi-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: center;
+}
+
+.reversi-score {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reversi-score__item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 3px 14px 3px 5px;
+  background: var(--paper);
+  border: 3px solid var(--player-color, var(--pink));
+  border-radius: 999px;
+}
+
+.reversi-score__name {
+  max-width: 9em;
+  overflow: hidden;
+  font-size: 1.05rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.reversi-score__count {
+  min-width: 2ch;
+  font-size: 1.45rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.reversi-notice {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.reversi-notice:not(:empty) {
+  padding: 5px 16px;
+  background: var(--pink-soft);
+  border-radius: 999px;
+  animation: reversi-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* ── 판 ── */
+.reversi-area {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+}
+
+.reversi-board {
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+  padding: 2.2%;
+  background: var(--felt-edge);
+  border-radius: 22px;
+  box-shadow:
+    0 6px 0 color-mix(in srgb, var(--felt-edge) 75%, var(--ink)),
+    0 12px 24px var(--shadow);
+}
+
+.reversi-board__cells {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--felt-line);
+  border-radius: 12px;
+}
+
+/* ── 칸 ── */
+.reversi-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: var(--felt);
+  border: 0;
+  cursor: pointer;
+  perspective: 400px;
+}
+
+.reversi-cell[aria-disabled='true'] {
+  cursor: default;
+}
+
+.reversi-cell:focus-visible {
+  z-index: 1;
+  outline-offset: -4px;
+}
+
+/* 둘 수 있는 칸: 차례인 돼지 색의 작은 점 */
+.reversi-cell__dot {
+  width: 22%;
+  height: 22%;
+  background: var(--dot);
+  border-radius: 50%;
+  opacity: 0.55;
+}
+
+.reversi-cell--turn0 {
+  --dot: #3b3036;
+}
+
+.reversi-cell--turn1 {
+  --dot: var(--pink-deep);
+}
+
+@media (hover: hover) {
+  .reversi-cell--hint:hover {
+    background: color-mix(in srgb, var(--felt) 75%, var(--paper));
+  }
+
+  .reversi-cell--hint:hover .reversi-cell__dot {
+    width: 60%;
+    height: 60%;
+    opacity: 0.4;
+  }
+}
+
+/* ── 원판: 앞면 검은 돼지, 뒷면 핑크 돼지 ── */
+.reversi-disc {
+  display: block;
+  grid-area: 1 / 1;
+  width: 84%;
+  height: 84%;
+  animation: reversi-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.reversi-disc__flipper {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.reversi-disc[data-color='1'] .reversi-disc__flipper {
+  transform: rotateY(180deg);
+}
+
+/* 방금 둔 수로 바뀐 원판만 돈다(다른 원판은 색이 그대로라 움직이지 않는다) */
+.reversi-board__cells--animate .reversi-disc__flipper {
+  transition: transform 0.45s cubic-bezier(0.45, 0, 0.3, 1.3) var(--flip-delay, 0ms);
+}
+
+.reversi-disc__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  backface-visibility: hidden;
+  box-shadow:
+    inset 0 -4px 0 color-mix(in srgb, var(--ink) 25%, transparent),
+    0 3px 0 color-mix(in srgb, var(--ink) 35%, transparent);
+}
+
+.reversi-disc__face--black {
+  background: #3b3036;
+  border: 3px solid #241c21;
+}
+
+.reversi-disc__face--pink {
+  background: #f7a8c4;
+  border: 3px solid #e5779f;
+  transform: rotateY(180deg);
+}
+
+.reversi-disc__face svg {
+  width: 86%;
+  height: 86%;
+}
+
+/* 마지막 수: 오른쪽 위에 작은 하트 */
+.reversi-cell__heart {
+  position: absolute;
+  top: 2%;
+  right: 2%;
+  width: 34%;
+  height: 34%;
+  fill: var(--pink-deep);
+  stroke: var(--paper);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  animation: reversi-pop 0.4s 0.12s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.reversi-rules-picture {
+  display: block;
+  margin: 0 auto;
+}
+
+@keyframes reversi-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reversi-disc,
+  .reversi-cell__heart,
+  .reversi-notice:not(:empty) {
+    animation: none;
+  }
+
+  .reversi-board__cells--animate .reversi-disc__flipper {
+    transition: none;
+  }
+}
