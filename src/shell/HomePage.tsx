@@ -62,8 +62,8 @@ export function HomePage({ onNavigate }: { onNavigate: (r: Route) => void }): JS
     <div className="page home">
       <header className="home__header">
         <h1 className="home__title">
-          <span className="home__title-name">이혀니</span>{' '}
-          <span className="home__title-place">오락실</span>
+          <span className="home__title-name">이현</span>{'과 '}
+          <span className="home__title-place">돼지파티</span>
         </h1>
         <Mascot expression="joy" message="안녕! 오늘은 뭐 하고 놀까?" size={120} />
       </header>
