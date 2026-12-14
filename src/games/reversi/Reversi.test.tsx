@@ -134,6 +134,15 @@ describe('리버시 화면', () => {
       await act(() => vi.advanceTimersByTimeAsync(500));
       expect(sound.play).toHaveBeenCalledWith('oops');
 
+      // 되돌리면 건너뛰기 안내도 사라지고, 다시 두면 다시 나온다
+      await user.click(screen.getByRole('button', { name: '되돌리기' }));
+      expect(screen.getByRole('status')).toHaveTextContent(/^$/);
+      expect(playerItem('엄마')).toHaveAttribute('aria-current', 'true');
+      expect(count('엄마')).toBe('2');
+      expect(count('아이')).toBe('2');
+      await user.click(cell(1, 1));
+      expect(screen.getByRole('status')).toHaveTextContent('아이 차례는 건너뛰어요');
+
       // 마지막 수로 판이 끝난다
       await user.click(cell(8, 3));
       expect(screen.getByRole('status')).toHaveTextContent('둘 다 둘 곳이 없어서 끝났어요!');
