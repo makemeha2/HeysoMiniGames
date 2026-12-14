@@ -3,7 +3,7 @@ import { PigFace, type PigExpression } from '../../art/PigFace';
 import type { PlayerIndex } from '../../core/types';
 
 /**
- * 앞면은 검은 돼지, 뒷면은 핑크 돼지인 원판. 색이 바뀌면 세로축으로 빙글 돈다(reversi.css).
+ * 앞면은 검은 돼지, 뒷면은 핑크 돼지인 말. 색이 바뀌면 세로축으로 빙글 돈다(reversi.css).
  * 그림은 꾸밈이다: 이름은 칸 버튼의 라벨이 알려 준다.
  */
 export function Disc({
@@ -29,16 +29,7 @@ export function Disc({
   );
 }
 
-/** 상단바·돌 수 띠·홈 아이콘에 쓰는 납작한 원판 하나(SVG). */
-export function DiscIcon({ color, size }: { color: PlayerIndex; size: number }): JSX.Element {
-  const bg = color === 0 ? '#3B3036' : '#F7A8C4';
-  const rim = color === 0 ? '#241C21' : '#E5779F';
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width={size} height={size} aria-hidden="true">
-      <circle cx={50} cy={50} r={46} fill={bg} stroke={rim} strokeWidth={6} />
-      <g transform="translate(14 16) scale(0.72)">
-        <PigFace variant={color === 0 ? 'black' : 'pink'} size={100} />
-      </g>
-    </svg>
-  );
+/** 상단바·돌 수 띠에 쓰는 돼지 하나. */
+export function PigPiece({ color, size }: { color: PlayerIndex; size: number }): JSX.Element {
+  return <PigFace variant={color === 0 ? 'black' : 'pink'} size={size} />;
 }

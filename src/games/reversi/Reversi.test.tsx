@@ -152,6 +152,21 @@ describe('리버시 화면', () => {
     }
   });
 
+  it('승부가 나면 이긴 색 돼지는 웃고 진 색 돼지는 운다', async () => {
+    seed();
+    const { user } = setup();
+    const faces = (variant: 'black' | 'pink') =>
+      [...document.querySelectorAll(`.reversi-disc[data-color='${variant === 'black' ? 0 : 1}'] svg[data-variant='${variant}']`)].map(
+        (svg) => svg.getAttribute('data-expression'),
+      );
+    expect(faces('black')).toEqual(['normal', 'normal']);
+    // 엄마(검은 돼지)가 기권하면 핑크 돼지가 이긴다
+    await user.click(screen.getByRole('button', { name: '기권' }));
+    await user.click(screen.getByRole('button', { name: '기권할게요' }));
+    expect(faces('pink')).toEqual(['joy', 'joy']);
+    expect(faces('black')).toEqual(['cry', 'cry']);
+  });
+
   it('저장된 판의 모양이 깨졌으면 오류 없이 새 판으로 시작하고 저장을 지운다', () => {
     seed({ history: [{ board: [], turn: 0 } as unknown as ReversiState, reversiRules.init()] });
     expect(() => setup()).not.toThrow();

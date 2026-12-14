@@ -154,12 +154,12 @@
   }
 }
 
-/* ── 원판: 앞면 검은 돼지, 뒷면 핑크 돼지 ── */
+/* ── 말: 앞면 검은 돼지, 뒷면 핑크 돼지(테 없이 돼지 얼굴만) ── */
 .reversi-disc {
   display: block;
   grid-area: 1 / 1;
-  width: 84%;
-  height: 84%;
+  width: 88%;
+  height: 88%;
   animation: reversi-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
@@ -185,27 +185,17 @@
   inset: 0;
   display: grid;
   place-items: center;
-  border-radius: 50%;
   backface-visibility: hidden;
-  box-shadow:
-    inset 0 -4px 0 color-mix(in srgb, var(--ink) 25%, transparent),
-    0 3px 0 color-mix(in srgb, var(--ink) 35%, transparent);
-}
-
-.reversi-disc__face--black {
-  background: #3b3036;
-  border: 3px solid #241c21;
+  filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--ink) 35%, transparent));
 }
 
 .reversi-disc__face--pink {
-  background: #f7a8c4;
-  border: 3px solid #e5779f;
   transform: rotateY(180deg);
 }
 
 .reversi-disc__face svg {
-  width: 86%;
-  height: 86%;
+  width: 100%;
+  height: 100%;
 }
 
 /* 마지막 수: 오른쪽 위에 작은 하트 */

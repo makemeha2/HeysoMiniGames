@@ -77,11 +77,51 @@ function sniff(ctx: BaseAudioContext, out: AudioNode, t: number): void {
 
 const ARPEGGIO = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
 
+function arpeggio(ctx: BaseAudioContext, out: AudioNode, start: number): void {
+  ARPEGGIO.forEach((freq, i) => tone(ctx, out, start + i * 0.12, 'triangle', freq, freq, 0.12, 0.4));
+}
+
 // 꿀꿀을 세 번 한 뒤 장조 아르페지오
 function victory(ctx: BaseAudioContext, out: AudioNode, t: number): void {
   for (let i = 0; i < 3; i++) oinkOink(ctx, out, t + i * 0.42);
-  const start = t + 3 * 0.42;
-  ARPEGGIO.forEach((freq, i) => tone(ctx, out, start + i * 0.12, 'triangle', freq, freq, 0.12, 0.4));
+  arpeggio(ctx, out, t + 3 * 0.42);
+}
+
+// ── 녹음 파일 소리 ──
+// 이 이름의 소리는 public/에 둔 녹음 파일을 튼다(출처는 CREDITS.md).
+// 파일을 아직 못 읽었거나 읽지 못하면 아래 합성 소리를 대신 낸다.
+export const SOUND_FILES: Partial<Record<SoundName, string>> = {
+  oops: 'sounds/pig-oink.mp3', // 실수, 차례 건너뛰기
+  win: 'sounds/pig-squeak.mp3', // 이겼을 때(뒤에 아르페지오가 이어진다)
+};
+
+const fileBuffers = new WeakMap<BaseAudioContext, Partial<Record<SoundName, AudioBuffer>>>();
+
+/** 녹음 파일을 미리 읽어 소리로 풀어 둔다. 실패하면 조용히 합성 소리를 쓴다. */
+export function preloadSoundFiles(ctx: BaseAudioContext, base: string = import.meta.env.BASE_URL): void {
+  if (fileBuffers.has(ctx) || typeof ctx.decodeAudioData !== 'function' || typeof fetch !== 'function') return;
+  const buffers: Partial<Record<SoundName, AudioBuffer>> = {};
+  fileBuffers.set(ctx, buffers);
+  for (const [name, path] of Object.entries(SOUND_FILES) as [SoundName, string][]) {
+    fetch(base + path)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.statusText))))
+      .then((data) => ctx.decodeAudioData(data))
+      .then((buffer) => {
+        buffers[name] = buffer;
+      })
+      .catch(() => {});
+  }
+}
+
+// 읽어 둔 파일을 튼다. 끝나는 시각을 돌려준다(없으면 null).
+function playFile(ctx: BaseAudioContext, out: AudioNode, t: number, name: SoundName): number | null {
+  const buffer = fileBuffers.get(ctx)?.[name];
+  if (!buffer) return null;
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  src.connect(out);
+  src.start(t);
+  return t + buffer.duration;
 }
 
 function click(ctx: BaseAudioContext, out: AudioNode, t: number): void {
@@ -96,6 +136,11 @@ export const pigSynthSet: SoundSet = {
     master.gain.value = volume;
     master.connect(ctx.destination);
     const t = ctx.currentTime;
+    const fileEnd = playFile(ctx, master, t, name);
+    if (fileEnd !== null) {
+      if (name === 'win') arpeggio(ctx, master, fileEnd);
+      return;
+    }
     switch (name) {
       case 'place':
         return oink(ctx, master, t);
@@ -122,6 +167,7 @@ function audioContext(): AudioContext | null {
   } catch {
     return null;
   }
+  preloadSoundFiles(shared);
   return shared;
 }
 

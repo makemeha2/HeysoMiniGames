@@ -24,8 +24,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // 번들에 들어간 Jua 글꼴(woff/woff2)도 오프라인에서 쓸 수 있게 미리 저장한다
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff,woff2}'],
+        // 번들에 들어간 Jua 글꼴(woff/woff2)과 돼지 소리(mp3)도 오프라인에서 쓸 수 있게 미리 저장한다
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff,woff2,mp3}'],
       },
     }),
   ],

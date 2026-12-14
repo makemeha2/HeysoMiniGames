@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, type CSSProperties, type JSX } from 'react';
+import { PigFace } from '../../art/PigFace';
 import { useAppData } from '../../core/AppDataContext';
 import type { GameDefinition, GameProps, PlayerIndex, Profile } from '../../core/types';
 import { useSound } from '../../core/useSound';
 import { useTurnGame } from '../../core/useTurnGame';
 import { TurnGameFrame } from '../../shell/TurnGameFrame';
 import { Board } from './Board';
-import { DiscIcon } from './Disc';
+import { PigPiece } from './Disc';
 import { RulesPicture } from './RulesPicture';
 import { countDiscs, reversiRules } from './rules';
 import './reversi.css';
@@ -25,7 +26,7 @@ const INFO: Pick<GameDefinition, 'name' | 'rulesHelp' | 'RulesPicture'> = {
 
 const PASS_SOUND_DELAY_MS = 450;
 
-const pieceFor = (i: PlayerIndex) => <DiscIcon color={i} size={38} />;
+const pieceFor = (i: PlayerIndex) => <PigPiece color={i} size={38} />;
 
 export function Reversi({ players, onExit }: GameProps): JSX.Element {
   const pair = players as [Profile, Profile];
@@ -38,7 +39,8 @@ export function Reversi({ players, onExit }: GameProps): JSX.Element {
   const counts = countDiscs(state);
   // 둘 곳이 없어서 끝났는지(기권이 아니라)
   const naturalEnd = reversiRules.outcome(state) !== null;
-  const cheer = game.outcome?.kind === 'win' ? game.outcome.winner : null;
+  // 승부가 나면 이긴 색 돼지는 웃고 진 색 돼지는 운다(무승부면 그대로)
+  const winner = game.outcome?.kind === 'win' ? game.outcome.winner : null;
 
   // 방금 둔 수로 상대가 패스하게 되면 "킁?" 소리. 되돌리기나 이어서 하기에서는 내지 않는다.
   const seenIndex = useRef(lastMoveIndex);
@@ -68,7 +70,7 @@ export function Reversi({ players, onExit }: GameProps): JSX.Element {
                 className="reversi-score__item"
                 style={{ '--player-color': p.color } as CSSProperties}
               >
-                <DiscIcon color={i as PlayerIndex} size={30} />
+                <PigPiece color={i as PlayerIndex} size={30} />
                 <span className="reversi-score__name">{p.name}</span>
                 <span className="reversi-score__count" aria-label={`${counts[i]}개`}>
                   {counts[i]}
@@ -87,7 +89,7 @@ export function Reversi({ players, onExit }: GameProps): JSX.Element {
             legal={legal}
             showHints={showHints}
             over={over}
-            cheer={cheer}
+            winner={winner}
             onPlay={(idx) => {
               if (game.play(idx)) playSound('place');
               else playSound('oops');
@@ -99,16 +101,24 @@ export function Reversi({ players, onExit }: GameProps): JSX.Element {
   );
 }
 
-/** 홈 카드용 아이콘: 검은 돼지 원판 위에 핑크 돼지 원판이 살짝 겹친다. */
+/** 홈 카드용 아이콘: 검은 돼지 옆에서 핑크 돼지가 빙글 뒤집히는 중이다. */
 export function ReversiIcon({ size }: { size: number }): JSX.Element {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width={size} height={size} aria-hidden="true">
-      <g transform="translate(2 4)">
-        <DiscIcon color={0} size={60} />
+      <g transform="translate(0 20)">
+        <PigFace variant="black" size={58} />
       </g>
-      <g transform="translate(38 36)">
-        <DiscIcon color={1} size={60} />
+      <g transform="translate(60 22) scale(0.5 1)">
+        <PigFace variant="pink" expression="joy" size={58} />
       </g>
+      <path
+        d="M58 16 Q76 2 92 16"
+        fill="none"
+        stroke="#E5779F"
+        strokeWidth={5}
+        strokeLinecap="round"
+      />
+      <path d="M86 9 L93 17 L83 20" fill="none" stroke="#E5779F" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

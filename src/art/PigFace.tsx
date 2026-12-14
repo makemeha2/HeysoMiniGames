@@ -1,7 +1,7 @@
 import { useId, type JSX } from 'react';
 
 export type PigVariant = 'pink' | 'black';
-export type PigExpression = 'normal' | 'joy' | 'surprised' | 'thinking' | 'sleepy';
+export type PigExpression = 'normal' | 'joy' | 'surprised' | 'thinking' | 'sleepy' | 'cry';
 
 interface Palette {
   face: string;
@@ -147,6 +147,21 @@ function Eyes({ c, expression }: { c: Palette; expression: PigExpression }) {
       </g>
     );
   }
+  if (expression === 'cry') {
+    // 꼭 감은 눈 > < 과 흘러내리는 눈물
+    return (
+      <g>
+        <g {...line}>
+          <path d="M28 43 L37 46.5 L28 50" />
+          <path d="M72 43 L63 46.5 L72 50" />
+        </g>
+        <g fill="#8FD3F4" stroke="#FFFFFF" strokeWidth={1.4}>
+          <path d="M26 51 C20.5 59.5 20 64.5 24 66.5 C28 68.5 31.5 64.5 29 58 Z" />
+          <path d="M74 51 C79.5 59.5 80 64.5 76 66.5 C72 68.5 68.5 64.5 71 58 Z" />
+        </g>
+      </g>
+    );
+  }
   if (expression === 'sleepy') {
     // 감은 눈
     return (
@@ -161,6 +176,16 @@ function Eyes({ c, expression }: { c: Palette; expression: PigExpression }) {
     <g>
       <DotEye c={c} x={EYE_LEFT.x} y={EYE_LEFT.y} r={r} />
       <DotEye c={c} x={EYE_RIGHT.x} y={EYE_RIGHT.y} r={r} />
+    </g>
+  );
+}
+
+// 우는 표정: 가운데가 올라간 축 처진 눈썹
+function SadBrows({ c }: { c: Palette }) {
+  return (
+    <g fill="none" stroke={c.line} strokeWidth={LINE - 1} strokeLinecap="round">
+      <path d="M26 37 Q32 36 38 32" />
+      <path d="M74 37 Q68 36 62 32" />
     </g>
   );
 }
@@ -194,6 +219,13 @@ function Mouth({ c, expression }: { c: Palette; expression: PigExpression }) {
       return (
         <g {...line}>
           <path d="M45 86 Q50 83.5 55 85" />
+        </g>
+      );
+    case 'cry':
+      // 아래로 처진 채 벌린 입
+      return (
+        <g>
+          <path d="M42 88 Q50 79 58 88 Q50 85.5 42 88 Z" fill={c.line} stroke={c.line} strokeWidth={2.5} strokeLinejoin="round" />
         </g>
       );
     case 'sleepy':
@@ -242,6 +274,7 @@ export function PigFace({
       <Snout c={c} />
       <Eyes c={c} expression={expression} />
       {expression === 'thinking' && <Brow c={c} />}
+      {expression === 'cry' && <SadBrows c={c} />}
       <Mouth c={c} expression={expression} />
     </svg>
   );
