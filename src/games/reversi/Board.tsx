@@ -1,10 +1,14 @@
 import { useState, type CSSProperties, type JSX } from 'react';
+import type { PigExpression } from '../../art/PigFace';
 import type { PlayerIndex } from '../../core/types';
 import { Disc } from './Disc';
 import { SIZE, type ReversiState } from './rules';
 
 const NAMES = ['검은 돼지', '핑크 돼지'] as const;
 const FLIP_STEP_MS = 90; // 둔 칸에서 한 칸 멀어질 때마다 이만큼 늦게 뒤집는다
+
+const moodOf = (color: PlayerIndex, winner: PlayerIndex | null): PigExpression =>
+  winner === null ? 'normal' : color === winner ? 'joy' : 'cry';
 
 const distance = (a: number, b: number) =>
   Math.max(Math.abs(Math.floor(a / SIZE) - Math.floor(b / SIZE)), Math.abs((a % SIZE) - (b % SIZE)));
@@ -28,7 +32,7 @@ export function Board({
   legal,
   showHints,
   over,
-  cheer,
+  winner,
   onPlay,
 }: {
   state: ReversiState;
@@ -36,7 +40,7 @@ export function Board({
   legal: ReadonlySet<number>;
   showHints: boolean;
   over: boolean;
-  cheer: PlayerIndex | null; // 이긴 쪽 돼지들이 웃는다
+  winner: PlayerIndex | null; // 이긴 색 돼지는 웃고, 진 색 돼지는 운다
   onPlay: (idx: number) => void;
 }): JSX.Element {
   // 수가 앞으로 나아갔을 때만 뒤집기를 보여 준다(렌더 중 조정)
@@ -82,7 +86,7 @@ export function Board({
               {cell !== null && (
                 <Disc
                   color={cell}
-                  expression={cheer === cell ? 'joy' : 'normal'}
+                  expression={moodOf(cell, winner)}
                   style={{ '--flip-delay': `${delay}ms` } as CSSProperties}
                 />
               )}
