@@ -9,3 +9,6 @@ coverage
 .idea
 .DS_Store
 .superpowers/
+
+# Claude 앱 설정(이 컴퓨터에서만 씀)
+.claude/
