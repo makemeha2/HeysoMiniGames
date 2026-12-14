@@ -5,7 +5,7 @@
 
 ## 집 PC에 설치하기
 
-1. Edge나 Chrome으로 배포 주소(GitHub Pages 주소)에 들어간다.
+1. Edge나 Chrome으로 배포 주소에 들어간다.
 2. 주소창 오른쪽에 나타나는 **앱 설치** 아이콘을 누르고 "설치"를 고른다.
 3. 바탕화면이나 시작 메뉴의 "이혀니 오락실"로 열면 된다. 한 번 열어 두면 인터넷이 없어도 열린다.
 
@@ -35,7 +35,13 @@ npm run preview    # 빌드 결과를 로컬에서 확인 (오프라인 설치 �
 
 ## 배포
 
-`main` 브랜치에 push하면 GitHub Actions가 테스트와 빌드를 한 뒤 GitHub Pages에 올린다.
-저장소 Settings → Pages → Source를 "GitHub Actions"로 바꿔 두어야 한다.
+Cloudflare Pages에 올린다. 저장소를 Cloudflare Pages 프로젝트(`heyso-minigames`)에 연결해 두면 `main` 브랜치에 push할 때마다 Cloudflare가 테스트와 빌드를 한 뒤 배포한다.
+
+- 빌드 명령: `npm test && npm run build`
+- 출력 폴더: `dist` (`wrangler.toml`에도 적혀 있다)
+- Node 버전: `.node-version` 파일을 Cloudflare가 읽는다
+- 캐시 규칙: `public/_headers` (`sw.js`와 첫 화면은 캐시하지 않고, 해시가 붙은 파일은 1년 동안 캐시한다)
+
+다른 브랜치에 push하면 그 브랜치만의 미리보기 주소가 생긴다.
 
 글꼴 출처는 [CREDITS.md](CREDITS.md)에 있다.

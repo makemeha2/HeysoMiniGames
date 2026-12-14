@@ -1,0 +1,4 @@
+# Cloudflare Pages 설정. Cloudflare에서 만든 Pages 프로젝트 이름과 name이 같아야 한다.
+name = "heyso-minigames"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-14"
