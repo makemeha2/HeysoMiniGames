@@ -29,6 +29,8 @@ export function TurnGameFrame({
   game,
   pieceFor,
   onExit,
+  onSetup,
+  allowUndo = true,
   children,
 }: {
   def: Pick<GameDefinition, 'name' | 'rulesHelp' | 'RulesPicture'>;
@@ -36,6 +38,8 @@ export function TurnGameFrame({
   game: TurnGame<unknown, unknown>;
   pieceFor: (i: PlayerIndex) => ReactNode;
   onExit: () => void;
+  onSetup?: () => void; // 있으면 결과 화면에 '판 고르기'를 둔다(판 크기 등 옵션이 있는 게임)
+  allowUndo?: boolean; // false면 되돌리기 버튼을 두지 않는다
   children: ReactNode;
 }): JSX.Element {
   const [dialog, setDialog] = useState<OpenDialog>(null);
@@ -123,16 +127,18 @@ export function TurnGameFrame({
               <span>결과 보기</span>
             </button>
           )}
-          <button
-            type="button"
-            className="frame-btn"
-            disabled={!game.canUndo}
-            aria-keyshortcuts="Control+Z"
-            onClick={game.undo}
-          >
-            <FrameIcon name="undo" />
-            <span>되돌리기</span>
-          </button>
+          {allowUndo && (
+            <button
+              type="button"
+              className="frame-btn"
+              disabled={!game.canUndo}
+              aria-keyshortcuts="Control+Z"
+              onClick={game.undo}
+            >
+              <FrameIcon name="undo" />
+              <span>되돌리기</span>
+            </button>
+          )}
           <button type="button" className="frame-btn" onClick={askNewGame}>
             <FrameIcon name="restart" />
             <span>새 판</span>
@@ -161,6 +167,7 @@ export function TurnGameFrame({
             pieceFor={pieceFor}
             onAgain={game.newGame}
             onHome={onExit}
+            onSetup={onSetup}
             onPeek={() => setPeeking(true)}
           />
         )}
@@ -180,6 +187,7 @@ export function TurnGameFrame({
           name={def.name}
           rulesHelp={def.rulesHelp}
           picture={def.RulesPicture && <def.RulesPicture />}
+          canUndo={allowUndo}
           onClose={close}
         />
       )}

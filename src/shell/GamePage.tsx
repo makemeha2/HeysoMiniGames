@@ -27,9 +27,11 @@ export function GamePage({ gameId, onExit }: { gameId: string; onExit: () => voi
   const save = data.saves[gameId];
   const hasOptions = (def.options?.length ?? 0) > 0;
 
-  // 새로 시작하면 이전 퍼즐 저장은 버린다(턴 저장은 게임이 알아서 다룬다)
+  // 새로 시작하면 이전 퍼즐 저장은 버린다. 턴 저장은 게임이 알아서 다루지만,
+  // 옵션을 새로 골랐으면 같은 두 사람의 옛 판(다른 판 크기일 수 있다)을 이어 하지 않도록 버린다.
   const startNew = (players: Profile[], options: Record<string, string>) => {
-    if (save?.kind === 'puzzle') update((d) => withoutSave(d, gameId));
+    const samePair = save?.kind === 'turn' && save.playerIds.every((id, i) => id === players[i]?.id);
+    if (save?.kind === 'puzzle' || (hasOptions && samePair)) update((d) => withoutSave(d, gameId));
     setState({ step: 'play', players, options });
   };
 
@@ -80,8 +82,10 @@ export function GamePage({ gameId, onExit }: { gameId: string; onExit: () => voi
     if (saved.every((p) => p !== undefined)) {
       const players = saved as Profile[];
       resume = {
-        text: players.map((p) => p.name).join(' 대 '),
-        start: () => setState({ step: 'play', players, options: {} }),
+        text: [players.map((p) => p.name).join(' 대 '), save.options && optionLabel(def, save.options)]
+          .filter(Boolean)
+          .join(' · '),
+        start: () => setState({ step: 'play', players, options: save.options ?? {} }),
       };
     }
   } else if (save?.kind === 'puzzle') {

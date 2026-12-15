@@ -8,8 +8,9 @@
 ## 그림과 소리
 
 - 돼지 그림(마스코트, 말 등)은 모두 직접 그린 SVG이다. 기존 만화 캐릭터를 따라 그리지 않았다.
+- 기억력 카드 그림(`src/cardsets/blocks/`)의 블록 동물과 괴물은 이름, 모양, 색을 모두 직접 정해 그린 픽셀 그림이다. 다른 게임의 캐릭터나 그림을 쓰거나 본뜨지 않았다.
 - 효과음은 대부분 Web Audio로 직접 합성한 소리이다.
 - 녹음 파일 소리(`public/sounds/`). 모두 CC0(퍼블릭 도메인, https://creativecommons.org/publicdomain/zero/1.0/)이다:
   - `pig-oink.mp3` (실수, 차례 건너뛰기): "Pig Oink" by qubodup, https://freesound.org/people/qubodup/sounds/442906/
-  - `pig-squeak.mp3` (이겼을 때): "Pig Squeak" by qubodup, https://freesound.org/people/qubodup/sounds/442904/
+  - `pig-squeak.mp3` (이겼을 때, 기억력 카드에서 짝을 찾았을 때): "Pig Squeak" by qubodup, https://freesound.org/people/qubodup/sounds/442904/
   - 두 소리는 josepharaoh99의 CC0 녹음 "Angry Pig Oinking"(https://freesound.org/people/Jofae/sounds/352698/)을 다듬은 것이다. freesound의 고음질 미리듣기 mp3를 그대로 썼다.

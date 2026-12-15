@@ -1,0 +1,243 @@
+/* ── 기억력 카드 ─────────────────────────────
+   10×10도 크게 보이도록 점수는 옆에 두고, 판이 남은 높이를 모두 쓴다. */
+
+.memory {
+  display: flex;
+  flex: 1;
+  gap: 16px;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ── 점수와 안내 ── */
+.memory-info {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 14px;
+  justify-content: center;
+  width: 200px;
+}
+
+.memory-score {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.memory-score__item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: var(--paper);
+  border: 4px solid var(--player-color, var(--pink));
+  border-radius: 18px;
+}
+
+.memory-score__name {
+  overflow: hidden;
+  font-size: 1.2rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.memory-score__count {
+  font-size: 2.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.memory-left {
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+/* 글이 길어져도 판이 흔들리지 않게 자리를 잡아 둔다 */
+.memory-notice {
+  display: grid;
+  place-items: center;
+  min-height: 6.2em;
+  padding: 10px 12px;
+  font-size: 1.15rem;
+  line-height: 1.4;
+  text-align: center;
+  word-break: keep-all;
+  background: var(--pink-soft);
+  border-radius: 18px;
+}
+
+/* ── 판 ── */
+.memory-area {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+}
+
+.memory-board {
+  display: grid;
+  grid-template-rows: repeat(var(--size), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--size), minmax(0, 1fr));
+  gap: min(8px, 1cqmin);
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+}
+
+.memory-pig {
+  display: grid;
+  place-items: center;
+}
+
+.memory-pig svg {
+  width: 96%;
+  height: 96%;
+}
+
+/* ── 카드 ── */
+.memory-card {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 16%;
+  cursor: pointer;
+  perspective: 500px;
+}
+
+.memory-card[aria-disabled='true'] {
+  cursor: default;
+}
+
+.memory-card:focus-visible {
+  outline-color: var(--ink);
+  outline-width: 3px;
+  outline-offset: 1px;
+}
+
+.memory-card__flipper {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.35s ease;
+}
+
+.memory-card--up .memory-card__flipper {
+  transform: rotateY(180deg);
+}
+
+.memory-card__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 3px solid var(--pink-deep);
+  border-radius: 16%;
+  backface-visibility: hidden;
+}
+
+.memory-card__face--back {
+  background:
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--paper) 45%, transparent) 0 55%, transparent 56%),
+    var(--pink);
+}
+
+.memory-card__snout {
+  width: 76%;
+  height: 76%;
+}
+
+.memory-card__face--front {
+  padding: 5%;
+  border-color: var(--paper);
+  box-shadow: 0 0 0 1px var(--shadow);
+  transform: rotateY(180deg);
+}
+
+@media (hover: hover) {
+  .memory-card:not([aria-disabled='true']):hover .memory-card__face--back {
+    background-color: var(--pink-soft);
+  }
+}
+
+.memory-card--missed {
+  animation: memory-shake 0.4s 0.35s ease-in-out;
+}
+
+/* 가져간 카드: 잠깐 또렷이 보여 준 뒤 주인 색 테만 남기고 흐려진다 */
+.memory-card--taken .memory-card__face--front {
+  border-color: var(--owner);
+}
+
+.memory-card--taken .memory-card__face--front svg {
+  opacity: 0.3;
+  transition: opacity 0.4s 0.9s ease;
+}
+
+.memory-rules-picture {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 1.1rem;
+}
+
+.memory-rules-picture__card {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 4px;
+  border: 3px solid var(--pink-deep);
+  border-radius: 12px;
+}
+
+@keyframes memory-shake {
+  25% {
+    transform: translateX(-5%) rotate(-2deg);
+  }
+  75% {
+    transform: translateX(5%) rotate(2deg);
+  }
+}
+
+/* 좁은 창에서는 점수를 판 위로 올린다 */
+@media (max-width: 900px) {
+  .memory {
+    flex-direction: column;
+  }
+
+  .memory-info {
+    flex-flow: row wrap;
+    align-items: center;
+    width: auto;
+  }
+
+  .memory-score {
+    flex-direction: row;
+  }
+
+  .memory-notice {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memory-card__flipper,
+  .memory-card--taken .memory-card__face--front svg {
+    transition: none;
+  }
+
+  .memory-card--missed {
+    animation: none;
+  }
+}
