@@ -23,6 +23,7 @@ export interface SavedTurnGame {
   playerIds: [string, string];
   history: unknown[];
   resignedBy: 0 | 1 | null;
+  options?: Record<string, string>; // 시작 전에 고른 옵션(판 크기 등). 옵션이 없는 게임은 비워 둔다
 }
 // 1인 퍼즐 게임의 저장(한 사람의 진행 중인 판)
 export interface SavedPuzzleGame {
@@ -112,7 +113,8 @@ function isSavedTurnGame(v: unknown): v is SavedTurnGame {
     v.playerIds.length === 2 &&
     v.playerIds.every((id) => typeof id === 'string') &&
     Array.isArray(v.history) &&
-    (v.resignedBy === 0 || v.resignedBy === 1 || v.resignedBy === null)
+    (v.resignedBy === 0 || v.resignedBy === 1 || v.resignedBy === null) &&
+    (v.options === undefined || isRecordOf(v.options, (x): x is string => typeof x === 'string'))
   );
 }
 

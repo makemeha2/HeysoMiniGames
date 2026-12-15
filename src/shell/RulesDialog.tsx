@@ -9,11 +9,13 @@ export function RulesDialog({
   name,
   rulesHelp,
   picture,
+  canUndo = true,
   onClose,
 }: {
   name: string;
   rulesHelp: string;
   picture?: ReactNode;
+  canUndo?: boolean; // 되돌리기가 없는 게임이면 단축키 안내에서 뺀다
   onClose: () => void;
 }): JSX.Element {
   const ref = useRef<HTMLDialogElement>(null);
@@ -41,7 +43,13 @@ export function RulesDialog({
       </div>
       {picture && <div className="frame-rules__picture">{picture}</div>}
       <p className="frame-rules__keys">
-        단축키: <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기 · <kbd>Esc</kbd> 홈으로 · <kbd>F1</kbd> 규칙
+        단축키:{' '}
+        {canUndo && (
+          <>
+            <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기 ·{' '}
+          </>
+        )}
+        <kbd>Esc</kbd> 홈으로 · <kbd>F1</kbd> 규칙
       </p>
       <div className="frame-dialog__actions">
         <button type="button" className="frame-btn frame-btn--primary" autoFocus onClick={() => ref.current?.close()}>

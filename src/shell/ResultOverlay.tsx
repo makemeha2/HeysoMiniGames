@@ -14,6 +14,7 @@ export function ResultOverlay({
   onAgain,
   onHome,
   onPeek,
+  onSetup,
 }: {
   outcome: NonNullable<Outcome>;
   players: [Profile, Profile];
@@ -21,6 +22,7 @@ export function ResultOverlay({
   onAgain: () => void;
   onHome: () => void;
   onPeek: () => void;
+  onSetup?: () => void;
 }): JSX.Element {
   const titleId = useId();
   const win = outcome.kind === 'win';
@@ -42,6 +44,12 @@ export function ResultOverlay({
             <FrameIcon name="restart" size={26} />
             <span>한 판 더</span>
           </button>
+          {onSetup && (
+            <button type="button" className="frame-btn frame-btn--big" onClick={onSetup}>
+              <FrameIcon name="star" size={26} />
+              <span>판 고르기</span>
+            </button>
+          )}
           <button type="button" className="frame-btn frame-btn--big" onClick={onHome}>
             <FrameIcon name="home" size={26} />
             <span>홈으로</span>

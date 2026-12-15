@@ -169,6 +169,12 @@ describe('녹음 파일 소리', () => {
     expect(made.list.filter((k) => k === 'file')).toHaveLength(1);
     expect(made.list.filter((k) => k === 'osc')).toHaveLength(4);
 
+    // 카드가 틀렸을 때는 녹음 파일 없이 짧은 두 음만 낸다
+    made.clear();
+    pigSynthSet.play(ctx, 'miss', 0.5);
+    expect(made.list).not.toContain('file');
+    expect(made.list.filter((k) => k === 'osc')).toHaveLength(2);
+
     // 파일이 없는 소리는 그대로 합성한다
     made.clear();
     pigSynthSet.play(ctx, 'place', 0.5);

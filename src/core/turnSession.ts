@@ -38,7 +38,9 @@ export function turnReducer<S, M>(
         if (sessionOutcome(rules, s) !== null) return s;
         const cur = last(s);
         if (!rules.isLegal(cur, a.move)) return s;
-        return { ...s, history: [...s.history, rules.apply(cur, a.move)] };
+        const next = rules.apply(cur, a.move);
+        // 되돌리기가 없는 게임은 처음과 지금 상태만 남긴다(수가 많은 게임의 저장이 커지지 않게)
+        return { ...s, history: allowUndo ? [...s.history, next] : [s.history[0], next] };
       }
       case 'undo':
         if (!allowUndo || sessionOutcome(rules, s) !== null || s.history.length <= 1) return s;

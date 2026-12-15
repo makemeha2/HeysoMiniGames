@@ -1,6 +1,6 @@
 import type { Settings } from './storage';
 
-export type SoundName = 'place' | 'match' | 'oops' | 'win' | 'click';
+export type SoundName = 'place' | 'match' | 'pair' | 'miss' | 'oops' | 'win' | 'click';
 
 export interface SoundSet {
   id: string;
@@ -92,6 +92,7 @@ function victory(ctx: BaseAudioContext, out: AudioNode, t: number): void {
 // 파일을 아직 못 읽었거나 읽지 못하면 아래 합성 소리를 대신 낸다.
 export const SOUND_FILES: Partial<Record<SoundName, string>> = {
   oops: 'sounds/pig-oink.mp3', // 실수, 차례 건너뛰기
+  pair: 'sounds/pig-squeak.mp3', // 카드 짝을 찾았을 때
   win: 'sounds/pig-squeak.mp3', // 이겼을 때(뒤에 아르페지오가 이어진다)
 };
 
@@ -128,6 +129,12 @@ function click(ctx: BaseAudioContext, out: AudioNode, t: number): void {
   tone(ctx, out, t, 'sine', 880, 880, 0.04, 0.35, 0.004);
 }
 
+// "동-동": 부드러운 두 음이 낮아진다. 자주 나는 소리라서 돼지 소리 대신 짧고 조용하게 낸다
+function softMiss(ctx: BaseAudioContext, out: AudioNode, t: number): void {
+  tone(ctx, out, t, 'sine', 440, 440, 0.14, 0.3);
+  tone(ctx, out, t + 0.11, 'sine', 329.63, 329.63, 0.2, 0.3);
+}
+
 export const pigSynthSet: SoundSet = {
   id: 'pig-synth',
   name: '돼지 소리',
@@ -145,9 +152,12 @@ export const pigSynthSet: SoundSet = {
       case 'place':
         return oink(ctx, master, t);
       case 'match':
+      case 'pair':
         return oinkOink(ctx, master, t);
       case 'oops':
         return sniff(ctx, master, t);
+      case 'miss':
+        return softMiss(ctx, master, t);
       case 'win':
         return victory(ctx, master, t);
       case 'click':

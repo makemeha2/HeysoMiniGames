@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useAppData } from './AppDataContext';
 import { recordResult } from './profiles';
 import { withoutSave, type AppData, type SavedGame, type SavedTurnGame } from './storage';
@@ -16,7 +16,7 @@ export interface TurnGame<S, M> {
   current: PlayerIndex;
   outcome: Outcome;
   canUndo: boolean;
-  lastMoveIndex: number;
+  lastMoveIndex: number; // 둔 수. allowUndo=false면 상태를 다 남기지 않으므로 0(처음) 또는 1
   play(m: M): boolean;
   undo(): void;
   resign(): void;
@@ -53,7 +53,7 @@ function restoreSession<S, M>(
 /**
  * 2인 턴제 게임 한 판의 세션(되돌리기·기권·새 판·전적 기록·저장/복원).
  *
- * `players`와 `gameId`는 마운트할 때 정해진다. 바꾸려면 `key`를 바꿔 다시 마운트한다.
+ * `players`, `gameId`, `options`는 마운트할 때 정해진다. 바꾸려면 `key`를 바꿔 다시 마운트한다.
  * `rules`는 매 렌더마다 새 객체여도 된다(최신 값을 ref로 읽는다).
  */
 export function useTurnGame<S, M>({
@@ -61,11 +61,13 @@ export function useTurnGame<S, M>({
   rules,
   players,
   allowUndo,
+  options,
 }: {
   gameId: string;
   rules: TurnBasedRules<S, M>;
   players: [Profile, Profile];
   allowUndo: boolean;
+  options?: Record<string, string>; // 있으면 저장에 함께 남겨 이어서 할 때 되살린다
 }): TurnGame<S, M> {
   const { data, update } = useAppData();
   const id0 = players[0].id;
@@ -78,10 +80,9 @@ export function useTurnGame<S, M>({
     rulesRef.current = rules;
   });
 
-  const reducer = useMemo(() => turnReducer(rules, allowUndo), [rules, allowUndo]);
   const [restored] = useState(() => restoreSession(data, gameId, rules, id0, id1));
   const initial = restored.session;
-  const [session, dispatch] = useReducer(reducer, initial);
+  const [session, setSession] = useState(initial);
 
   // 이어서 할 수 없는 저장은 지운다. 그대로 두면 다음에도 같은 판을 이어서 하려 한다.
   useEffect(() => {
@@ -89,8 +90,9 @@ export function useTurnGame<S, M>({
     update((d) => (isPairSave(d.saves[gameId], id0, id1) ? withoutSave(d, gameId) : d));
   }, [restored, gameId, id0, id1, update]);
 
-  // dispatch는 비동기라서, play()가 바로 결과를 알 수 있도록 최신 세션을 따로 들고 있는다.
-  // 모든 행동이 send를 거치므로 리듀서 상태와 항상 같은 값이다.
+  // 상태 갱신은 비동기라서, play()가 바로 결과를 알 수 있도록 최신 세션을 따로 들고 있는다.
+  // 다음 세션은 여기서 한 번만 계산한다: 카드를 섞는 게임은 init()이 부를 때마다 다른 판을 만들므로
+  // 리듀서(useReducer)가 다시 계산하면 화면과 latest가 서로 다른 판이 된다.
   const latest = useRef(initial);
   const send = useCallback(
     (a: TurnAction<M>): boolean => {
@@ -98,7 +100,7 @@ export function useTurnGame<S, M>({
       const next = turnReducer(rulesRef.current, allowUndo)(prev, a);
       if (next === prev) return false;
       latest.current = next;
-      dispatch(a);
+      setSession(next);
       return true;
     },
     [allowUndo],
@@ -117,6 +119,7 @@ export function useTurnGame<S, M>({
   // 세션이 바뀔 때마다 저장한다. 끝난 판이나 아직 수가 없는 판은 저장을 지운다.
   // 다른 사람들의 저장은 지우지 않는다: 이 두 사람이 수를 두어 자기 저장을 쓸 때까지 그대로 둔다.
   // 마운트 직후의 세션은 건너뛴다.
+  const [savedOptions] = useState(options);
   useEffect(() => {
     if (session === initial) return;
     const keep = session.history.length > 1 && sessionOutcome(rulesRef.current, session) === null;
@@ -127,12 +130,13 @@ export function useTurnGame<S, M>({
           playerIds: [id0, id1],
           history: session.history,
           resignedBy: session.resignedBy,
+          ...(savedOptions ? { options: savedOptions } : {}),
         };
         return { ...d, saves: { ...d.saves, [gameId]: save } };
       }
       return isPairSave(d.saves[gameId], id0, id1) ? withoutSave(d, gameId) : d;
     });
-  }, [session, initial, gameId, id0, id1, update]);
+  }, [session, initial, gameId, id0, id1, savedOptions, update]);
 
   const play = useCallback((m: M) => send({ type: 'move', move: m }), [send]);
   const undo = useCallback(() => void send({ type: 'undo' }), [send]);
