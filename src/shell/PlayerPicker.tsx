@@ -10,15 +10,17 @@ const SLOT_LABELS: Record<1 | 2, string[]> = {
 
 export function PlayerPicker({
   count,
+  seatLabels,
   onStart,
   onCancel,
 }: {
   count: 1 | 2;
+  seatLabels?: string[]; // 흑백 돌을 쓰지 않는 게임의 자리 이름
   onStart: (players: Profile[]) => void;
   onCancel: () => void;
 }): JSX.Element {
   const { data } = useAppData();
-  const labels = SLOT_LABELS[count];
+  const labels = seatLabels ?? SLOT_LABELS[count];
   const [picked, setPicked] = useState<(string | null)[]>(() => labels.map(() => null));
 
   const chosen = picked.map((id) => data.profiles.find((p) => p.id === id) ?? null);
@@ -36,7 +38,7 @@ export function PlayerPicker({
             key={label}
             role="group"
             aria-label={label}
-            className={`panel picker__slot picker__slot--${count === 2 ? slot : 'solo'}`}
+            className={`panel picker__slot picker__slot--${count === 2 && !seatLabels ? slot : 'solo'}`}
           >
             <h2 className="picker__label">{label}</h2>
             <div className="picker__profiles">

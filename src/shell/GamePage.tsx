@@ -67,6 +67,7 @@ export function GamePage({ gameId, onExit }: { gameId: string; onExit: () => voi
         {header}
         <OptionPicker
           options={def.options ?? []}
+          players={players}
           initial={initial}
           onStart={(options) => startNew(players, options)}
           onBack={() => setState({ step: 'pick' })}
@@ -111,6 +112,7 @@ export function GamePage({ gameId, onExit }: { gameId: string; onExit: () => voi
       )}
       <PlayerPicker
         count={def.playerCount}
+        seatLabels={def.seatLabels}
         onStart={(players) => (hasOptions ? setState({ step: 'options', players }) : startNew(players, {}))}
         onCancel={onExit}
       />

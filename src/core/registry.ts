@@ -33,9 +33,10 @@ export function getGame(id: string): GameDefinition | undefined {
   return getGames().find((g) => g.id === id);
 }
 
-/** 고른 옵션 값의 이름을 " · "로 이어 붙인다(예: "9×9 · 쉬움"). */
+/** 고른 옵션 값의 이름을 " · "로 이어 붙인다(예: "9×9 · 쉬움"). 한 사람만의 옵션(색 등)은 뺀다. */
 export function optionLabel(def: GameDefinition, options: Record<string, string>): string {
   return (def.options ?? [])
+    .filter((spec) => spec.seat === undefined)
     .map((spec) => spec.choices.find((c) => c.value === (options[spec.id] ?? spec.default))?.label)
     .filter((l): l is string => l !== undefined)
     .join(' · ');

@@ -212,9 +212,18 @@
 
 /* 게임 옵션 고르기 */
 .option-picker {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
+}
+
+.option-picker > * {
+  grid-column: 1 / -1;
+}
+
+/* 한 사람만의 옵션(벽 색 등)은 두 사람 것을 나란히 둔다 */
+.option-picker > .option-picker__group--seat {
+  grid-column: auto;
 }
 
 .option-picker__label {
@@ -232,6 +241,23 @@
   min-width: 120px;
   font-size: 1.5rem;
   padding: 16px 24px;
+}
+
+.option-picker__choice--color {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+  padding: 10px 16px;
+  font-size: 1.2rem;
+}
+
+.option-picker__swatch {
+  width: 1.4em;
+  height: 1.4em;
+  border: 2px solid var(--paper);
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px var(--ink);
 }
 
 .option-picker__choice[aria-pressed='true'] {

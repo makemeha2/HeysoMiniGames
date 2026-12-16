@@ -35,8 +35,11 @@ export interface Profile {
 export interface OptionSpec {
   id: string;
   label: string;
-  choices: { value: string; label: string }[];
+  // color가 있으면 글자 앞에 그 색을 칠해 보여 준다
+  choices: { value: string; label: string; color?: string }[];
   default: string;
+  seat?: PlayerIndex; // 한 사람만의 옵션이면 그 자리. 화면에서 그 사람 이름을 함께 보여 준다
+  differsFrom?: string; // 이 id의 옵션에서 고른 값은 고를 수 없다(두 사람의 색이 겹치지 않게)
 }
 
 export interface GameProps {
@@ -57,6 +60,7 @@ export interface GameDefinition {
   rulesHelp: string; // 규칙 설명(문단은 빈 줄로 구분)
   Icon: ComponentType<{ size: number }>;
   options?: OptionSpec[];
+  seatLabels?: [string, string]; // 플레이어 고르기의 자리 이름. 없으면 '흑(먼저)', '백'
   RulesPicture?: ComponentType; // 규칙 창에 넣는 그림
   Component: ComponentType<GameProps>;
 }

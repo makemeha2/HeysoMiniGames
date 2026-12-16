@@ -1,6 +1,6 @@
 import type { Settings } from './storage';
 
-export type SoundName = 'place' | 'match' | 'pair' | 'miss' | 'oops' | 'win' | 'click';
+export type SoundName = 'place' | 'match' | 'pair' | 'miss' | 'oops' | 'win' | 'click' | 'thump';
 
 export interface SoundSet {
   id: string;
@@ -56,22 +56,34 @@ function oinkOink(ctx: BaseAudioContext, out: AudioNode, t: number): void {
   oink(ctx, out, t + 0.18, 1.15);
 }
 
-// "킁?": bandpass 700Hz 노이즈 0.08초 뒤에 sine 300→420Hz 0.2초 상승
-function sniff(ctx: BaseAudioContext, out: AudioNode, t: number): void {
-  const length = 0.08;
+// 걸러 낸 짧은 잡음
+function noiseBurst(
+  ctx: BaseAudioContext,
+  out: AudioNode,
+  t: number,
+  filter: BiquadFilterType,
+  freq: number,
+  length: number,
+  peak: number,
+): void {
   const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * length), ctx.sampleRate);
   const samples = buffer.getChannelData(0);
   for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
   const noise = ctx.createBufferSource();
   noise.buffer = buffer;
-  const bandpass = ctx.createBiquadFilter();
-  bandpass.type = 'bandpass';
-  bandpass.frequency.value = 700;
-  noise.connect(bandpass);
-  bandpass.connect(envelope(ctx, out, t, 0.8, 0.005, length));
+  const pass = ctx.createBiquadFilter();
+  pass.type = filter;
+  pass.frequency.value = freq;
+  noise.connect(pass);
+  pass.connect(envelope(ctx, out, t, peak, 0.005, length));
   noise.start(t);
   noise.stop(t + length);
+}
 
+// "킁?": bandpass 700Hz 노이즈 0.08초 뒤에 sine 300→420Hz 0.2초 상승
+function sniff(ctx: BaseAudioContext, out: AudioNode, t: number): void {
+  const length = 0.08;
+  noiseBurst(ctx, out, t, 'bandpass', 700, length, 0.8);
   tone(ctx, out, t + length, 'sine', 300, 420, 0.2, 0.5);
 }
 
@@ -135,6 +147,13 @@ function softMiss(ctx: BaseAudioContext, out: AudioNode, t: number): void {
   tone(ctx, out, t + 0.11, 'sine', 329.63, 329.63, 0.2, 0.3);
 }
 
+// "쿵": 묵직하게 떨어지는 낮은 음 + 부딪히는 잡음. 작은 스피커에서도 들리게 조금 높은 음을 겹친다
+function thump(ctx: BaseAudioContext, out: AudioNode, t: number): void {
+  tone(ctx, out, t, 'sine', 150, 42, 0.34, 1, 0.004);
+  tone(ctx, out, t, 'triangle', 260, 80, 0.13, 0.5, 0.003);
+  noiseBurst(ctx, out, t, 'lowpass', 420, 0.12, 0.8);
+}
+
 export const pigSynthSet: SoundSet = {
   id: 'pig-synth',
   name: '돼지 소리',
@@ -162,6 +181,8 @@ export const pigSynthSet: SoundSet = {
         return victory(ctx, master, t);
       case 'click':
         return click(ctx, master, t);
+      case 'thump':
+        return thump(ctx, master, t);
     }
   },
 };
