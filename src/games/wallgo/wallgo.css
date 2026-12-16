@@ -1,0 +1,646 @@
+/* ── 벽바둑 ─────────────────────────────────
+   점수와 안내는 옆에 두고, 판이 남은 높이를 모두 쓴다. 판 위의 돼지·벽·창은 모두 칸 비율(1/7)로 놓는다. */
+
+.wallgo {
+  --grass: #e2f0cf;
+  --grass-line: #a9c78a;
+  --land0: #fbd0df; /* 분홍 돼지 땅 */
+  --land1: #dcbb9f; /* 갈색 돼지 땅 */
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  display: flex;
+  flex: 1;
+  gap: 16px;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ── 점수와 안내 ── */
+.wallgo-info {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 14px;
+  justify-content: center;
+  width: 220px;
+}
+
+.wallgo-score {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wallgo-score__item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 2px 10px;
+  align-items: center;
+  padding: 8px 16px 8px 12px;
+  background: var(--paper);
+  border: 3px solid var(--pink-soft);
+  border-radius: 18px;
+}
+
+/* 이 사람의 벽 */
+.wallgo-score__wall {
+  width: 12px;
+  height: 38px;
+  background: var(--wall);
+  border: 2px solid var(--paper);
+  border-radius: 5px;
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+
+.wallgo-score__name {
+  overflow: hidden;
+  font-size: 1.2rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wallgo-score__count {
+  font-size: 2.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.wallgo-score__parts {
+  grid-column: 1 / -1;
+  font-size: 1.1rem;
+  text-align: right;
+}
+
+/* 글이 길어져도 판이 흔들리지 않게 자리를 잡아 둔다 */
+.wallgo-notice {
+  display: grid;
+  place-items: center;
+  min-height: 7.2em;
+  padding: 10px 12px;
+  font-size: 1.15rem;
+  line-height: 1.4;
+  text-align: center;
+  word-break: keep-all;
+  background: var(--pink-soft);
+  border-radius: 18px;
+}
+
+.wallgo-break {
+  padding: 8px 10px;
+  font-size: 1.05rem;
+}
+
+.wallgo-break svg {
+  width: 26px;
+  height: 26px;
+}
+
+.wallgo-break[aria-pressed='true'] {
+  background: var(--pink);
+  outline: 3px solid var(--ink);
+}
+
+/* ── 판 ── */
+.wallgo-area {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+}
+
+.wallgo-board {
+  width: min(100cqw, 100cqh - 8px);
+  aspect-ratio: 1;
+  padding: 1.6%;
+  background: #b98d62;
+  border-radius: 22px;
+  box-shadow:
+    0 6px 0 #8f6a45,
+    0 12px 24px var(--shadow);
+}
+
+/* 겹치는 순서: 돼지 < 걷는 돼지(1) < 세는 얼굴(2) < 벽(3) < 벽 고르는 창(4). 결과 화면 위로는 나가지 않는다 */
+.wallgo-board__inner {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+}
+
+.wallgo-cells {
+  display: grid;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.wallgo-cell {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: var(--grass);
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--grass-line);
+  transition: background 0.3s ease;
+}
+
+.wallgo-cell:not([aria-disabled='true']) {
+  cursor: pointer;
+}
+
+.wallgo-cell:focus-visible {
+  z-index: 1;
+  outline-color: var(--ink);
+  outline-offset: -5px;
+}
+
+.wallgo-cell--land0 {
+  background: color-mix(in srgb, var(--land0) 65%, var(--grass));
+}
+
+.wallgo-cell--land1 {
+  background: color-mix(in srgb, var(--land1) 60%, var(--grass));
+}
+
+.wallgo-cell--selected {
+  background: #fff3b8;
+}
+
+.wallgo-cell--target {
+  background: #fff9dc;
+}
+
+.wallgo-cell__dot {
+  width: 26%;
+  height: 26%;
+  background: #f2b544;
+  border: 3px solid var(--paper);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #c98a1b;
+}
+
+@media (hover: hover) {
+  .wallgo-cell:not([aria-disabled='true']):hover {
+    background: color-mix(in srgb, #fff3b8 70%, var(--grass));
+  }
+}
+
+/* 판 위에 겹치는 그림: 누르기는 아래 칸이 받는다 */
+.wallgo-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ── 아기돼지 ── */
+.wallgo-pig {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: calc(100% / 7);
+  height: calc(100% / 7);
+}
+
+.wallgo-pig__body {
+  display: block;
+  width: 84%;
+  height: 84%;
+}
+
+.wallgo-pig--left .wallgo-pig__body {
+  scale: -1 1;
+}
+
+.piglet {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.wallgo-pig--new .wallgo-pig__body {
+  animation: wallgo-pop 0.35s var(--spring) both;
+}
+
+.wallgo-pig--selected .wallgo-pig__body {
+  animation: wallgo-hop 0.7s ease-in-out infinite;
+}
+
+.wallgo-pig--walk1 {
+  z-index: 1;
+  animation: wallgo-walk1 var(--walk) ease-in-out both;
+}
+
+.wallgo-pig--walk2 {
+  z-index: 1;
+  animation: wallgo-walk2 var(--walk-total) linear both;
+}
+
+/* 걷는 동안 다리를 번갈아 움직이고 몸을 살짝 들썩인다 */
+:is(.wallgo-pig--walk1, .wallgo-pig--walk2) .piglet__leg {
+  animation: wallgo-step calc(var(--walk) / 2) ease-in-out infinite alternate;
+  animation-duration: 0.11s;
+  animation-iteration-count: 3;
+}
+
+.wallgo-pig--walk2 .piglet__leg {
+  animation-iteration-count: 6;
+}
+
+:is(.wallgo-pig--walk1, .wallgo-pig--walk2) .piglet__leg--b {
+  animation-direction: alternate-reverse;
+}
+
+/* ── 벽 ── */
+.wallgo-wall {
+  position: absolute;
+  z-index: 3;
+  background: var(--wall);
+  border: 2px solid var(--paper);
+  border-radius: 6px;
+  box-shadow: 0 0 0 1.5px var(--ink);
+  translate: -50% -50%;
+}
+
+.wallgo-wall--v {
+  width: 2.1%;
+  height: 13.7%;
+}
+
+.wallgo-wall--h {
+  width: 13.7%;
+  height: 2.1%;
+}
+
+/* 마지막에 세운 벽은 둘레가 환하다 */
+.wallgo-wall--last {
+  box-shadow:
+    0 0 0 1.5px var(--ink),
+    0 0 0 5px color-mix(in srgb, var(--wall) 45%, transparent);
+}
+
+.wallgo-wall--drop {
+  animation: wallgo-drop 0.42s var(--walk-total) both;
+}
+
+.wallgo-wall--cracked {
+  opacity: 0.45;
+  border-style: dashed;
+}
+
+.wallgo-wall--crumble {
+  animation: wallgo-crumble 0.5s ease-in both;
+}
+
+/* ── 부술 벽 고르기 ── */
+.wallgo-hammer {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 7.4%;
+  height: 7.4%;
+  padding: 0;
+  background: #fff3b8;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  cursor: pointer;
+  pointer-events: auto;
+  translate: -50% -50%;
+}
+
+.wallgo-hammer:hover,
+.wallgo-hammer:focus-visible {
+  background: var(--pink);
+  scale: 1.15;
+}
+
+.wallgo-hammer__icon {
+  width: 80%;
+  height: 80%;
+}
+
+/* ── 벽 고르는 창 ── */
+.wallgo-popup-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: color-mix(in srgb, var(--cream) 45%, transparent);
+  border-radius: 10px;
+}
+
+.wallgo-popup {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 4%;
+  align-items: center;
+  padding: 1.4%;
+  background: var(--paper);
+  border: 4px solid var(--wall);
+  border-radius: 20px;
+  outline: none;
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--ink) 35%, transparent);
+  animation: wallgo-pop 0.22s var(--spring) both;
+}
+
+.wallgo-popup__cell {
+  position: relative;
+  flex: 1;
+  width: auto;
+  max-width: 100%;
+  min-height: 0;
+  aspect-ratio: 1;
+  background: var(--grass);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 2px var(--grass-line);
+}
+
+.wallgo-popup__pig {
+  position: absolute;
+  inset: 24%;
+  opacity: 0.5;
+}
+
+/* 누르는 자리는 넉넉하게, 그 안의 벽은 또렷한 막대로 */
+.wallgo-side,
+.wallgo-blocked {
+  position: absolute;
+}
+
+.wallgo-side {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.wallgo-side--up,
+.wallgo-side--down {
+  right: 22%;
+  left: 22%;
+  height: 24%;
+}
+
+.wallgo-side--left,
+.wallgo-side--right {
+  top: 22%;
+  bottom: 22%;
+  width: 24%;
+}
+
+.wallgo-side--up {
+  top: 0;
+}
+
+.wallgo-side--down {
+  bottom: 0;
+}
+
+.wallgo-side--left {
+  left: 0;
+}
+
+.wallgo-side--right {
+  right: 0;
+}
+
+.wallgo-side__wall {
+  width: 100%;
+  height: 52%;
+  background: var(--wall);
+  border: 3px solid var(--paper);
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px var(--ink);
+  opacity: 0.35;
+  transition:
+    opacity 0.12s ease,
+    scale 0.12s ease;
+}
+
+:is(.wallgo-side--left, .wallgo-side--right) .wallgo-side__wall {
+  width: 52%;
+  height: 100%;
+}
+
+.wallgo-side:is(:hover, :focus-visible) .wallgo-side__wall {
+  opacity: 1;
+  scale: 1.06;
+}
+
+.wallgo-side:focus-visible {
+  outline-color: var(--ink);
+  outline-offset: 0;
+}
+
+/* 이미 벽이 있거나 판 끝이라 고를 수 없는 면 */
+.wallgo-blocked {
+  border-radius: 5px;
+}
+
+.wallgo-blocked--border {
+  background: repeating-linear-gradient(45deg, #b98d62 0 8px, #a87c52 8px 16px);
+}
+
+.wallgo-blocked--up,
+.wallgo-blocked--down {
+  right: 3%;
+  left: 3%;
+  height: 7%;
+}
+
+.wallgo-blocked--left,
+.wallgo-blocked--right {
+  top: 3%;
+  bottom: 3%;
+  width: 7%;
+}
+
+.wallgo-blocked--up {
+  top: 0;
+}
+
+.wallgo-blocked--down {
+  bottom: 0;
+}
+
+.wallgo-blocked--left {
+  left: 0;
+}
+
+.wallgo-blocked--right {
+  right: 0;
+}
+
+.wallgo-popup__cancel {
+  flex: none;
+  padding: 3px 22px;
+  font-size: 1.1rem;
+  background: var(--cream);
+  border: 3px solid var(--pink);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.wallgo-popup__cancel:hover {
+  background: var(--pink-soft);
+}
+
+/* ── 칸 세기 ── */
+.wallgo-count {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: calc(100% / 7);
+  height: calc(100% / 7);
+  box-shadow: inset 0 0 0 1px var(--paper);
+  animation: wallgo-pop 0.28s var(--spring) both;
+}
+
+.wallgo-count--0 {
+  background: var(--land0);
+}
+
+.wallgo-count--1 {
+  background: var(--land1);
+}
+
+.wallgo-count svg {
+  width: 82%;
+  height: 82%;
+}
+
+.wallgo-count__number {
+  position: absolute;
+  right: 11%;
+  bottom: 9%;
+  min-width: 1.6em;
+  padding: 0 0.3em;
+  font-size: clamp(0.7rem, 2.6cqmin, 1.2rem);
+  line-height: 1.5;
+  text-align: center;
+  background: var(--paper);
+  border-radius: 999px;
+}
+
+/* ── 움직임 ── */
+@keyframes wallgo-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes wallgo-hop {
+  50% {
+    transform: translateY(-7%);
+  }
+}
+
+@keyframes wallgo-walk1 {
+  from {
+    transform: translate(var(--x0), var(--y0));
+  }
+  to {
+    transform: translate(var(--x1), var(--y1));
+  }
+}
+
+@keyframes wallgo-walk2 {
+  0% {
+    transform: translate(var(--x0), var(--y0));
+  }
+  50% {
+    transform: translate(var(--x1), var(--y1));
+  }
+  100% {
+    transform: translate(var(--x2), var(--y2));
+  }
+}
+
+@keyframes wallgo-step {
+  from {
+    transform: rotate(-20deg);
+  }
+  to {
+    transform: rotate(20deg);
+  }
+}
+
+@keyframes wallgo-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-60px) scale(1.5);
+  }
+  45% {
+    opacity: 1;
+    transform: none;
+  }
+  62% {
+    transform: scale(1.18, 0.9);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes wallgo-crumble {
+  30% {
+    transform: rotate(6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(14px) rotate(-14deg) scale(0.6);
+  }
+}
+
+/* 좁은 창에서는 점수를 판 위로 올린다 */
+@media (max-width: 900px) {
+  .wallgo {
+    flex-direction: column;
+  }
+
+  .wallgo-info {
+    flex-flow: row wrap;
+    align-items: center;
+    width: auto;
+  }
+
+  .wallgo-score {
+    flex-direction: row;
+  }
+
+  .wallgo-notice {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wallgo-pig,
+  .wallgo-pig .wallgo-pig__body,
+  .wallgo-pig .piglet__leg,
+  .wallgo-wall,
+  .wallgo-count,
+  .wallgo-popup {
+    animation: none !important;
+  }
+
+  .wallgo-wall--crumble {
+    display: none;
+  }
+}

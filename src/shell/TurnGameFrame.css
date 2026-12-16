@@ -223,6 +223,14 @@
   font-size: 2.8rem;
 }
 
+.frame-result__detail {
+  max-width: 30em;
+  font-size: 1.3rem;
+  line-height: 1.45;
+  text-align: center;
+  word-break: keep-all;
+}
+
 .frame-result__piece {
   display: flex;
 }

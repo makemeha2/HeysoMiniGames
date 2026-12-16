@@ -11,6 +11,7 @@ export function ResultOverlay({
   outcome,
   players,
   pieceFor,
+  detail,
   onAgain,
   onHome,
   onPeek,
@@ -19,6 +20,7 @@ export function ResultOverlay({
   outcome: NonNullable<Outcome>;
   players: [Profile, Profile];
   pieceFor: (i: PlayerIndex) => ReactNode;
+  detail?: string; // 왜 이런 결과인지 한 줄로
   onAgain: () => void;
   onHome: () => void;
   onPeek: () => void;
@@ -39,6 +41,7 @@ export function ResultOverlay({
           )}
           <span>{win ? `${players[outcome.winner].name} 승리!` : '비겼어요!'}</span>
         </h2>
+        {detail && <p className="frame-result__detail">{detail}</p>}
         <div className="frame-result__actions">
           <button type="button" className="frame-btn frame-btn--primary frame-btn--big" autoFocus onClick={onAgain}>
             <FrameIcon name="restart" size={26} />

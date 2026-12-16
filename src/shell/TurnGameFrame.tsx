@@ -31,6 +31,8 @@ export function TurnGameFrame({
   onExit,
   onSetup,
   allowUndo = true,
+  resultReady = true,
+  resultDetail,
   children,
 }: {
   def: Pick<GameDefinition, 'name' | 'rulesHelp' | 'RulesPicture'>;
@@ -40,41 +42,44 @@ export function TurnGameFrame({
   onExit: () => void;
   onSetup?: () => void; // 있으면 결과 화면에 '판 고르기'를 둔다(판 크기 등 옵션이 있는 게임)
   allowUndo?: boolean; // false면 되돌리기 버튼을 두지 않는다
+  resultReady?: boolean; // false인 동안은 승부가 나도 이긴 소리와 결과 화면을 미룬다(칸 세기 등)
+  resultDetail?: string; // 결과 화면에 덧붙이는 한 줄 설명
   children: ReactNode;
 }): JSX.Element {
   const [dialog, setDialog] = useState<OpenDialog>(null);
   const close = () => setDialog(null);
   const finished = game.outcome !== null;
+  const revealed = finished && resultReady; // 승부를 알려도 되는지
 
-  // 승부가 나는 순간에만 소리를 낸다. 처음부터 끝난 판이거나 다시 그릴 때는 내지 않는다.
+  // 승부를 알리는 순간에만 소리를 낸다. 처음부터 끝난 판이거나 다시 그릴 때는 내지 않는다.
   const playSound = useSound();
-  const prevOutcome = useRef(game.outcome);
+  const prevRevealed = useRef(revealed);
   useEffect(() => {
-    if (prevOutcome.current === null && game.outcome !== null) {
+    if (!prevRevealed.current && revealed && game.outcome !== null) {
       playSound(game.outcome.kind === 'win' ? 'win' : 'match');
     }
-    prevOutcome.current = game.outcome;
-  }, [game.outcome, playSound]);
+    prevRevealed.current = revealed;
+  }, [revealed, game.outcome, playSound]);
 
   // 결과 카드는 승부가 나고 잠깐 뒤에 띄운다. 그동안 이긴 줄에서 웃는 돼지들을 볼 수 있다.
   // (처음부터 끝난 판이면 바로 띄운다.) '판 보기'를 누르면 카드를 숨기고 상단바에 '결과 보기'를 둔다.
-  const [cardReady, setCardReady] = useState(finished);
+  const [cardReady, setCardReady] = useState(revealed);
   const [peeking, setPeeking] = useState(false);
-  const [wasFinished, setWasFinished] = useState(finished);
-  if (wasFinished !== finished) {
+  const [wasRevealed, setWasRevealed] = useState(revealed);
+  if (wasRevealed !== revealed) {
     // 새 판이 되면 다음 승부를 위해 처음 상태로 되돌린다(렌더 중 조정: 카드가 한 번도 번쩍이지 않는다)
-    setWasFinished(finished);
-    if (!finished) {
+    setWasRevealed(revealed);
+    if (!revealed) {
       setCardReady(false);
       setPeeking(false);
     }
   }
   useEffect(() => {
-    if (!finished) return;
+    if (!revealed) return;
     const t = setTimeout(() => setCardReady(true), RESULT_DELAY_MS);
     return () => clearTimeout(t);
-  }, [finished]);
-  const showCard = finished && cardReady && !peeking;
+  }, [revealed]);
+  const showCard = revealed && cardReady && !peeking;
 
   // 창이 열려 있으면 단축키를 끈다. Esc는 창이 스스로 닫는다.
   useHotkeys(
@@ -165,6 +170,7 @@ export function TurnGameFrame({
             outcome={game.outcome}
             players={players}
             pieceFor={pieceFor}
+            detail={resultDetail}
             onAgain={game.newGame}
             onHome={onExit}
             onSetup={onSetup}
