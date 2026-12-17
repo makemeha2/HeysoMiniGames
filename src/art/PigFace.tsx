@@ -1,6 +1,6 @@
 import { useId, type JSX } from 'react';
 
-export type PigVariant = 'pink' | 'black' | 'brown';
+export type PigVariant = 'pink' | 'black' | 'brown' | 'sky';
 export type PigExpression = 'normal' | 'joy' | 'surprised' | 'thinking' | 'sleepy' | 'cry';
 
 interface Palette {
@@ -61,12 +61,27 @@ const PALETTES: Record<PigVariant, Palette> = {
     line: '#3D2415',
     tongue: '#FF8FB1',
   },
+  sky: {
+    face: '#8CC8EC',
+    outline: '#5A9CC6',
+    innerEar: '#5FA6D2',
+    snout: '#5FA6D2',
+    snoutOutline: '#4585B0',
+    nostril: '#2C5F84',
+    cheek: '#FF8FB1',
+    cheekOpacity: 0.6,
+    eye: '#22384A',
+    eyeRing: null,
+    line: '#22384A',
+    tongue: '#FF8FB1',
+  },
 };
 
 const DEFAULT_TITLE: Record<PigVariant, string> = {
   pink: '핑크 돼지',
   black: '검은 돼지',
   brown: '갈색 돼지',
+  sky: '하늘 돼지',
 };
 
 const OUTLINE = 3.5;

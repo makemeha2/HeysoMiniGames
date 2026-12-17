@@ -1,4 +1,4 @@
-import type { JSX } from 'react';
+import type { CSSProperties, JSX } from 'react';
 import { PigFace } from '../../art/PigFace';
 import { SIZE, type GomokuState } from './rules';
 import './board.css';
@@ -41,6 +41,13 @@ function Heart(): JSX.Element {
 }
 
 /**
+ * 돌 색을 감추는 정도(일색오목).
+ * - hidden: 모든 돌이 하늘 돼지다. 누구 돌인지는 화면에도 접근성 이름에도 남기지 않는다.
+ * - revealing: `delay`(ms) 뒤에 한 마리씩 뒤집혀 제 색을 드러낸다.
+ */
+export type Cover = { kind: 'hidden' } | { kind: 'revealing'; delay: (idx: number) => number };
+
+/**
  * 15×15 오목판. 칸 하나가 교차점 하나이고, 저마다 버튼이다.
  * 돌이 있는 칸과 끝난 판의 칸은 aria-disabled로 막는다.
  */
@@ -48,11 +55,13 @@ export function Board({
   state,
   winLine,
   over,
+  cover,
   onPlay,
 }: {
   state: GomokuState;
   winLine: readonly number[] | null;
   over: boolean;
+  cover?: Cover; // 없으면 돌 색을 그대로 보여 준다
   onPlay: (idx: number) => void;
 }): JSX.Element {
   const win = new Set(winLine ?? []);
@@ -65,7 +74,8 @@ export function Board({
             const row = Math.floor(idx / SIZE) + 1;
             const col = (idx % SIZE) + 1;
             const blocked = over || cell !== null;
-            const label = `${row}행 ${col}열${cell === null ? '' : `, ${NAMES[cell]}`}`;
+            const hidden = cover?.kind === 'hidden';
+            const label = `${row}행 ${col}열${cell === null ? '' : `, ${hidden ? '하늘 돼지' : NAMES[cell]}`}`;
             const classes = ['gomoku-cell'];
             if (win.has(idx)) classes.push('gomoku-cell--win');
             return (
@@ -80,8 +90,25 @@ export function Board({
                 }}
               >
                 {cell !== null && (
-                  <span className="gomoku-cell__stone" aria-hidden="true">
-                    <PigFace variant={VARIANTS[cell]} expression={win.has(idx) ? 'joy' : 'normal'} size={40} />
+                  <span
+                    className={`gomoku-cell__stone${cover?.kind === 'revealing' ? ' gomoku-cell__stone--revealing' : ''}`}
+                    style={
+                      cover?.kind === 'revealing'
+                        ? ({ '--reveal-delay': `${cover.delay(idx)}ms` } as CSSProperties)
+                        : undefined
+                    }
+                    aria-hidden="true"
+                  >
+                    <PigFace
+                      variant={hidden ? 'sky' : VARIANTS[cell]}
+                      expression={win.has(idx) ? 'joy' : 'normal'}
+                      size={40}
+                    />
+                    {cover?.kind === 'revealing' && (
+                      <span className="gomoku-cell__cover">
+                        <PigFace variant="sky" size={40} />
+                      </span>
+                    )}
                   </span>
                 )}
                 {idx === state.last && <Heart />}
