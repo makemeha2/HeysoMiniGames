@@ -110,6 +110,23 @@
   height: 100%;
 }
 
+/* 색 드러내기(일색오목): 하늘 돼지가 옆으로 접히고, 그 자리에서 제 색의 돼지가 펼쳐진다.
+   한 마리에 걸리는 시간(0.44초)은 blindgomoku/reveal.ts의 FLIP_MS와 같아야 한다. */
+.gomoku-cell__stone--revealing {
+  position: relative;
+}
+
+.gomoku-cell__cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  animation: gomoku-fold 0.18s var(--reveal-delay, 0ms) ease-in both;
+}
+
+.gomoku-cell__stone--revealing > svg {
+  animation: gomoku-unfold 0.26s calc(var(--reveal-delay, 0ms) + 180ms) ease-out both;
+}
+
 /* 마지막 수: 오른쪽 위에 작은 하트 */
 .gomoku-cell__heart {
   position: absolute;
@@ -156,6 +173,24 @@
   }
 }
 
+@keyframes gomoku-fold {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes gomoku-unfold {
+  0% {
+    transform: scaleX(0);
+  }
+  70% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 @keyframes gomoku-cheer {
   from {
     transform: translateY(0) rotate(-5deg);
@@ -168,7 +203,12 @@
 @media (prefers-reduced-motion: reduce) {
   .gomoku-cell__stone,
   .gomoku-cell__heart,
-  .gomoku-cell--win .gomoku-cell__stone {
+  .gomoku-cell--win .gomoku-cell__stone,
+  .gomoku-cell__stone--revealing > svg {
     animation: none;
+  }
+
+  .gomoku-cell__cover {
+    display: none;
   }
 }
