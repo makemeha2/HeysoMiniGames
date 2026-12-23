@@ -9,7 +9,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "gen:sudoku": "node scripts/generate-sudoku.ts"
+    "gen:sudoku": "node scripts/generate-sudoku.ts",
+    "chess:ladder": "node scripts/chess-ladder.ts"
   },
   "dependencies": {
     "@fontsource/jua": "^5.3.1",

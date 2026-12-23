@@ -34,8 +34,10 @@ export function TurnGameFrame({
   onSetup,
   allowUndo = true,
   allowDraw = false,
+  computer,
   resultReady = true,
   resultDetail,
+  onReplay,
   children,
 }: {
   def: Pick<GameDefinition, 'name' | 'rulesHelp' | 'RulesPicture'>;
@@ -46,13 +48,16 @@ export function TurnGameFrame({
   onSetup?: () => void; // 있으면 결과 화면에 '판 고르기'를 둔다(판 크기 등 옵션이 있는 게임)
   allowUndo?: boolean; // false면 되돌리기 버튼을 두지 않는다
   allowDraw?: boolean; // true면 '무승부 제안' 버튼을 둔다
+  computer?: PlayerIndex; // 컴퓨터가 두는 자리. 기권은 늘 사람이 하고, 컴퓨터가 이기면 축하 대신 응원한다
   resultReady?: boolean; // false인 동안은 승부가 나도 이긴 소리와 결과 화면을 미룬다(칸 세기 등)
   resultDetail?: string; // 결과 화면에 덧붙이는 한 줄 설명
+  onReplay?: (on: boolean) => void; // 있으면 결과 화면에 '복기하기'를 둔다. 결과 화면으로 돌아오면 false로 부른다
   children: ReactNode;
 }): JSX.Element {
   const [dialog, setDialog] = useState<OpenDialog>(null);
   const close = () => setDialog(null);
   const finished = game.outcome !== null;
+  const asker: PlayerIndex = computer === undefined ? game.current : computer === 0 ? 1 : 0; // 버튼을 누르는 사람
   const revealed = finished && resultReady; // 승부를 알려도 되는지
 
   // 승부를 알리는 순간에만 소리를 낸다. 처음부터 끝난 판이거나 다시 그릴 때는 내지 않는다.
@@ -60,10 +65,10 @@ export function TurnGameFrame({
   const prevRevealed = useRef(revealed);
   useEffect(() => {
     if (!prevRevealed.current && revealed && game.outcome !== null) {
-      playSound(game.outcome.kind === 'win' ? 'win' : 'match');
+      playSound(game.outcome.kind === 'win' && game.outcome.winner !== computer ? 'win' : 'match');
     }
     prevRevealed.current = revealed;
-  }, [revealed, game.outcome, playSound]);
+  }, [revealed, game.outcome, computer, playSound]);
 
   // 결과 카드는 승부가 나고 잠깐 뒤에 띄운다. 그동안 이긴 줄에서 웃는 돼지들을 볼 수 있다.
   // (처음부터 끝난 판이면 바로 띄운다.) '판 보기'를 누르면 카드를 숨기고 상단바에 '결과 보기'를 둔다.
@@ -130,7 +135,10 @@ export function TurnGameFrame({
               type="button"
               className="frame-btn frame-btn--primary frame-btn--result"
               autoFocus
-              onClick={() => setPeeking(false)}
+              onClick={() => {
+                setPeeking(false);
+                onReplay?.(false);
+              }}
             >
               <FrameIcon name="star" />
               <span>결과 보기</span>
@@ -156,7 +164,7 @@ export function TurnGameFrame({
             <FrameIcon name="flag" />
             <span>기권</span>
           </button>
-          {allowDraw && (
+          {allowDraw && !(finished && peeking) && (
             <button type="button" className="frame-btn" disabled={finished} onClick={() => setDialog('draw')}>
               <FrameIcon name="draw" />
               <span>무승부 제안</span>
@@ -181,10 +189,18 @@ export function TurnGameFrame({
             players={players}
             pieceFor={pieceFor}
             detail={resultDetail}
+            computer={computer}
             onAgain={game.newGame}
             onHome={onExit}
             onSetup={onSetup}
             onPeek={() => setPeeking(true)}
+            onReplay={
+              onReplay &&
+              (() => {
+                setPeeking(true);
+                onReplay(true);
+              })
+            }
           />
         )}
       </main>
@@ -192,7 +208,7 @@ export function TurnGameFrame({
       {(dialog === 'resign' || dialog === 'draw' || dialog === 'newGame') && (
         <ConfirmDialog
           key={dialog}
-          message={CONFIRMS[dialog].message(players[game.current].name, players[game.current === 0 ? 1 : 0].name)}
+          message={CONFIRMS[dialog].message(players[asker].name, players[asker === 0 ? 1 : 0].name)}
           yes={CONFIRMS[dialog].yes}
           onYes={{ resign: game.resign, draw: game.agreeDraw, newGame: game.newGame }[dialog]}
           onClose={close}

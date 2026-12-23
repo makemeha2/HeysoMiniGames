@@ -118,6 +118,31 @@ export function threatsOf(s: ChessState): Map<Square, Square[]> {
   return threats;
 }
 
+// 말 놓임에 있는 한 사람의 말 수(종류별). FEN에서 분홍(먼저)은 대문자다
+function countOf(s: ChessState, owner: PlayerIndex, type: PieceSymbol): number {
+  const letter = owner === 0 ? type.toUpperCase() : type;
+  return s.fen.split(' ')[0].split(letter).length - 1;
+}
+
+const BY_VALUE: readonly PieceSymbol[] = ['q', 'r', 'b', 'n', 'p'];
+
+/** 한 수를 두면서 잡은 말. 없으면 null */
+export function capturedIn(before: ChessState, after: ChessState): PieceSymbol | null {
+  const victim = other(turnOf(before));
+  return BY_VALUE.find((t) => countOf(after, victim, t) < countOf(before, victim, t)) ?? null;
+}
+
+/** 자리마다 지금까지 잡은 상대 말들. 퀸부터 폰까지 차례로 */
+export function capturesOf(history: readonly ChessState[]): [PieceSymbol[], PieceSymbol[]] {
+  const taken: [PieceSymbol[], PieceSymbol[]] = [[], []];
+  for (let i = 1; i < history.length; i++) {
+    const type = capturedIn(history[i - 1], history[i]);
+    if (type) taken[turnOf(history[i - 1])].push(type);
+  }
+  for (const list of taken) list.sort((a, b) => BY_VALUE.indexOf(a) - BY_VALUE.indexOf(b));
+  return taken;
+}
+
 function isSquare(v: unknown): v is Square {
   return (SQUARES as unknown[]).includes(v);
 }

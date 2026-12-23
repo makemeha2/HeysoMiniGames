@@ -3,7 +3,7 @@ import { Mascot } from '../art/Mascot';
 import { useAppData } from '../core/AppDataContext';
 import { getGame, optionLabel } from '../core/registry';
 import { withoutSave } from '../core/storage';
-import type { Profile } from '../core/types';
+import { COMPUTER_ID, type Profile } from '../core/types';
 import { OptionPicker } from './OptionPicker';
 import { PlayerPicker } from './PlayerPicker';
 
@@ -25,12 +25,14 @@ export function GamePage({ gameId, onExit }: { gameId: string; onExit: () => voi
   if (!def) return null;
 
   const save = data.saves[gameId];
+  // 저장된 판의 사람들(컴퓨터 자리는 뺀다)
+  const savedIds = save?.kind === 'turn' ? save.playerIds.filter((id) => id !== COMPUTER_ID) : [];
   const hasOptions = (def.options?.length ?? 0) > 0;
 
   // 새로 시작하면 이전 퍼즐 저장은 버린다. 턴 저장은 게임이 알아서 다루지만,
   // 옵션을 새로 골랐으면 같은 두 사람의 옛 판(다른 판 크기일 수 있다)을 이어 하지 않도록 버린다.
   const startNew = (players: Profile[], options: Record<string, string>) => {
-    const samePair = save?.kind === 'turn' && save.playerIds.every((id, i) => id === players[i]?.id);
+    const samePair = save?.kind === 'turn' && savedIds.every((id, i) => id === players[i]?.id);
     if (save?.kind === 'puzzle' || (hasOptions && samePair)) update((d) => withoutSave(d, gameId));
     setState({ step: 'play', players, options });
   };
@@ -79,7 +81,7 @@ export function GamePage({ gameId, onExit }: { gameId: string; onExit: () => voi
   // 저장된 판의 사람이 아직 있을 때만 이어서 할 수 있다
   let resume: { text: string; start: () => void } | null = null;
   if (save?.kind === 'turn') {
-    const saved = save.playerIds.map((id) => data.profiles.find((p) => p.id === id));
+    const saved = savedIds.map((id) => data.profiles.find((p) => p.id === id));
     if (saved.every((p) => p !== undefined)) {
       const players = saved as Profile[];
       resume = {

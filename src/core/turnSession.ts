@@ -9,14 +9,21 @@ export interface TurnSession<S> {
 
 export type TurnAction<M> =
   | { type: 'move'; move: M }
-  | { type: 'undo' }
-  | { type: 'resign' }
+  | { type: 'undo'; to?: PlayerIndex } // to가 있으면 그 사람의 차례가 나올 때까지 되돌린다(컴퓨터의 수도 함께)
+  | { type: 'resign'; by?: PlayerIndex } // by가 없으면 지금 차례인 사람
   | { type: 'agreeDraw' }
   | { type: 'newGame' }
   | { type: 'markRecorded' };
 
 function last<S>(s: TurnSession<S>): S {
   return s.history[s.history.length - 1];
+}
+
+/** 되돌리면 남는 수(history 길이). 되돌릴 수 없으면 0 */
+export function undoLength<S, M>(rules: TurnBasedRules<S, M>, s: TurnSession<S>, to?: PlayerIndex): number {
+  let n = s.history.length - 1;
+  if (to !== undefined) while (n > 0 && rules.currentPlayer(s.history[n - 1]) !== to) n--;
+  return n;
 }
 
 export function createSession<S, M>(rules: TurnBasedRules<S, M>): TurnSession<S> {
@@ -45,12 +52,14 @@ export function turnReducer<S, M>(
         // 되돌리기가 없는 게임은 처음과 지금 상태만 남긴다(수가 많은 게임의 저장이 커지지 않게)
         return { ...s, history: allowUndo ? [...s.history, next] : [s.history[0], next] };
       }
-      case 'undo':
-        if (!allowUndo || sessionOutcome(rules, s) !== null || s.history.length <= 1) return s;
-        return { ...s, history: s.history.slice(0, -1) };
+      case 'undo': {
+        const length = undoLength(rules, s, a.to);
+        if (!allowUndo || sessionOutcome(rules, s) !== null || length === 0) return s;
+        return { ...s, history: s.history.slice(0, length) };
+      }
       case 'resign':
         if (sessionOutcome(rules, s) !== null) return s;
-        return { ...s, resignedBy: rules.currentPlayer(last(s)) };
+        return { ...s, resignedBy: a.by ?? rules.currentPlayer(last(s)) };
       case 'agreeDraw':
         if (sessionOutcome(rules, s) !== null) return s;
         return { ...s, agreedDraw: true };

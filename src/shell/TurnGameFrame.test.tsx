@@ -18,6 +18,7 @@ function fakeGame(over: Partial<TurnGame<unknown, unknown>> = {}): TurnGame<unkn
     current: 0,
     outcome: null,
     canUndo: true,
+    history: [],
     lastMoveIndex: 3,
     play: vi.fn(() => true),
     undo: vi.fn(),

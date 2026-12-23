@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  capturesOf,
   chessRules as rules,
   endReason,
   isCheck,
@@ -139,5 +140,30 @@ describe('위험한 말', () => {
     const s = stateFromFen('4k3/8/8/8/4b3/8/8/4R2K w - - 0 1');
     expect(isCheck(s)).toBe(true);
     expect(threatsOf(s).get('h1')).toEqual(['e4']);
+  });
+});
+
+describe('잡은 말', () => {
+  const playFrom = (fen: string, ...moves: ChessMove[]) => {
+    const history = [stateFromFen(fen)];
+    for (const m of moves) history.push(rules.apply(history.at(-1)!, m));
+    return history;
+  };
+
+  it('자리마다 잡은 말을 퀸부터 폰까지 차례로 모은다', () => {
+    const h = playFrom(
+      '3qk3/8/8/2p5/3P4/8/8/3QK3 w - - 0 1',
+      { from: 'd4', to: 'c5' },
+      { from: 'd8', to: 'd1' },
+      { from: 'e1', to: 'd1' },
+    );
+    expect(capturesOf(h)).toEqual([['q', 'p'], ['q']]);
+    expect(capturesOf(h.slice(0, 2))).toEqual([['p'], []]);
+  });
+
+  it('앙파상은 세고, 승진으로 사라진 폰은 세지 않는다', () => {
+    expect(capturesOf(playFrom('k7/8/8/3pP3/8/8/8/K7 w - d6 0 1', { from: 'e5', to: 'd6' }))).toEqual([['p'], []]);
+    expect(capturesOf(playFrom('k7/7P/8/8/8/8/8/K7 w - - 0 1', { from: 'h7', to: 'h8', promotion: 'q' }))).toEqual([[], []]);
+    expect(capturesOf(playFrom('k5r1/7P/8/8/8/8/8/K7 w - - 0 1', { from: 'h7', to: 'g8', promotion: 'q' }))).toEqual([['r'], []]);
   });
 });

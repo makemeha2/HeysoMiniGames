@@ -7,12 +7,31 @@
   --danger: #f28c28; /* 노리는 상대 말 */
   --go: #2f7fb5; /* 갈 수 있는 칸 */
 
-  display: flex;
   flex: 1;
-  gap: 16px;
   align-self: stretch;
   min-width: 0;
   min-height: 0;
+  container-type: size;
+}
+
+/* 판의 크기를 먼저 정하고(남은 높이와 너비 중 작은 쪽), 안내와 잡은 말이 판 양옆에 붙는다 */
+.chess-layout {
+  --bar: 0px; /* 복기 버튼 줄의 높이 */
+
+  display: grid;
+  grid-template-areas:
+    'info board taken'
+    '. bar .';
+  grid-template-rows: auto auto;
+  grid-template-columns: 220px min(100cqw - 412px, 100cqh - 8px - var(--bar)) 160px;
+  column-gap: 16px;
+  align-content: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.chess-layout--replay {
+  --bar: 66px;
 }
 
 .chess-piece {
@@ -29,15 +48,15 @@
 /* ── 안내 ── */
 .chess-info {
   display: flex;
-  flex: none;
+  grid-area: info;
   flex-direction: column;
   gap: 14px;
   justify-content: center;
-  width: 220px;
 }
 
 /* 글이 길어져도 판이 흔들리지 않게 자리를 잡아 둔다 */
 .chess-notice {
+  gap: 8px;
   display: grid;
   place-items: center;
   min-height: 7.2em;
@@ -86,18 +105,62 @@
   border-radius: 6px;
 }
 
+/* ── 잡은 말: 위에는 상대가, 아래에는 내가 잡은 말 ── */
+.chess-taken {
+  display: flex;
+  flex-direction: column;
+  grid-area: taken;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.chess-taken__label {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+.chess-taken__pieces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.chess-taken__pieces .chess-piece {
+  width: 36px;
+  height: 36px;
+}
+
+/* ── 복기 버튼 줄 ── */
+.chess-replay {
+  display: flex;
+  grid-area: bar;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  height: 54px;
+  margin-top: 12px;
+}
+
+.chess-replay__count {
+  min-width: 6em;
+  font-size: 1.1rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.chess-replay .frame-btn[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.45;
+}
+
 /* ── 판 ── */
 .chess-area {
-  display: grid;
-  flex: 1;
-  place-items: center;
+  grid-area: board;
   min-width: 0;
-  min-height: 0;
-  container-type: size;
 }
 
 .chess-board {
-  width: min(100cqw, 100cqh - 8px);
+  width: 100%;
   aspect-ratio: 1;
   padding: 1.4%;
   background: #b98d62;
@@ -385,15 +448,52 @@
   color: #b03a68;
 }
 
+/* 판 오른쪽에 자리가 없으면 잡은 말을 안내 아래로 옮긴다 */
+@media (max-width: 1200px) {
+  .chess-layout {
+    grid-template-areas:
+      'info board'
+      'taken board'
+      '. bar';
+    grid-template-rows: 1fr auto auto;
+    grid-template-columns: 220px min(100cqw - 236px, 100cqh - 8px - var(--bar));
+  }
+
+  .chess-taken {
+    justify-content: flex-end;
+  }
+
+  .chess-taken__pieces .chess-piece {
+    width: 32px;
+    height: 32px;
+  }
+}
+
 @media (max-width: 900px) {
-  .chess {
-    flex-direction: column;
+  .chess-layout {
+    grid-template-areas: 'info' 'board' 'bar' 'taken';
+    grid-template-rows: auto;
+    grid-template-columns: max(260px, min(100cqw, 100cqh - 230px - var(--bar)));
+    row-gap: 12px;
   }
 
   .chess-info {
     flex-direction: row;
     align-items: center;
-    width: auto;
+  }
+
+  .chess-taken {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+  }
+
+  .chess-taken__pieces .chess-piece {
+    width: 24px;
+    height: 24px;
+  }
+
+  .chess-replay {
+    margin-top: 0;
   }
 
   .chess-notice {
