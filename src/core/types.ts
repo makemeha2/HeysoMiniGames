@@ -31,6 +31,9 @@ export interface Profile {
   color: string;
 }
 
+/** 컴퓨터와 두는 게임에서 컴퓨터 자리의 프로필 id. 저장에는 남지만 프로필 목록에는 없다 */
+export const COMPUTER_ID = 'computer';
+
 // 게임이 시작 전에 고르게 하는 옵션(난이도 등)
 export interface OptionSpec {
   id: string;

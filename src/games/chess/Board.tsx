@@ -2,17 +2,27 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import type { PlayerIndex } from '../../core/types';
 import { ChessPiece, type Mood } from './ChessPiece';
 import { PIECE_NAMES, SIDE_NAMES } from './look';
-import type { ChessState, Piece, Square, Target } from './rules';
+import { turnOf, type ChessState, type Piece, type Square, type Target } from './rules';
 
-// 위에서부터 8줄. 분홍(먼저)이 늘 아래에 있다
-const FILES = [...'abcdefgh'];
-const RANKS = [...'87654321'];
-const CELLS = RANKS.flatMap((rank) => FILES.map((file) => (file + rank) as Square));
+const FILES = 'abcdefgh';
 
-const colOf = (s: Square) => FILES.indexOf(s[0]);
-const rowOf = (s: Square) => RANKS.indexOf(s[1]);
+// 화면의 왼쪽 위부터 칸을 늘어놓는 방법. 보통은 분홍이 아래, 뒤집으면 갈색이 아래에 있다
+function createView(files: string, ranks: string) {
+  return {
+    cells: [...ranks].flatMap((rank) => [...files].map((file) => (file + rank) as Square)),
+    colOf: (s: Square) => files.indexOf(s[0]),
+    rowOf: (s: Square) => ranks.indexOf(s[1]),
+    // 판 밖으로는 나가지 않는다
+    stepFrom(s: Square, [dx, dy]: readonly [number, number]): Square {
+      const clamp = (v: number) => Math.min(Math.max(v, 0), 7);
+      return (files[clamp(files.indexOf(s[0]) + dx)] + ranks[clamp(ranks.indexOf(s[1]) + dy)]) as Square;
+    },
+  };
+}
+type View = ReturnType<typeof createView>;
+const PINK_VIEW = createView(FILES, '87654321');
+const BROWN_VIEW = createView('hgfedcba', '12345678');
 
-const START_CURSOR: Square = 'e2';
 const ARROW_STEPS: Record<string, readonly [number, number]> = {
   ArrowUp: [0, -1],
   ArrowRight: [1, 0],
@@ -20,18 +30,12 @@ const ARROW_STEPS: Record<string, readonly [number, number]> = {
   ArrowLeft: [-1, 0],
 };
 
-// 판 밖으로는 나가지 않는다
-function stepFrom(square: Square, [dx, dy]: readonly [number, number]): Square {
-  const clamp = (v: number) => Math.min(Math.max(v, 0), 7);
-  return (FILES[clamp(colOf(square) + dx)] + RANKS[clamp(rowOf(square) + dy)]) as Square;
-}
-
 // 방금 움직인 말의 도착 칸 → 떠난 칸. 캐슬링이면 룩도 함께 움직인다
 function slidesOf(last: ChessState['last'], pieces: ReadonlyMap<Square, Piece>): Map<Square, Square> {
   const slides = new Map<Square, Square>();
   if (!last) return slides;
   slides.set(last.to, last.from);
-  const step = colOf(last.to) - colOf(last.from);
+  const step = FILES.indexOf(last.to[0]) - FILES.indexOf(last.from[0]);
   if (pieces.get(last.to)?.type === 'k' && Math.abs(step) === 2) {
     const rank = last.to[1];
     if (step > 0) slides.set(`f${rank}` as Square, `h${rank}` as Square);
@@ -40,7 +44,7 @@ function slidesOf(last: ChessState['last'], pieces: ReadonlyMap<Square, Piece>):
   return slides;
 }
 
-function Arrow({ from, to }: { from: Square; to: Square }) {
+function Arrow({ from, to, view: { colOf, rowOf } }: { from: Square; to: Square; view: View }) {
   const [x1, y1, x2, y2] = [colOf(from) + 0.5, rowOf(from) + 0.5, colOf(to) + 0.5, rowOf(to) + 0.5];
   const length = Math.hypot(x2 - x1, y2 - y1);
   const [ux, uy] = [(x2 - x1) / length, (y2 - y1) / length];
@@ -69,6 +73,7 @@ export function Board({
   arrows,
   winner,
   blocked,
+  flipped = false,
   onCell,
   children,
 }: {
@@ -82,21 +87,29 @@ export function Board({
   arrows: readonly Square[]; // 고른 말을 노리는 말들
   winner: PlayerIndex | null;
   blocked: boolean;
+  flipped?: boolean; // 갈색이 아래에 오게 뒤집는다
   onCell: (s: Square) => void;
   children?: ReactNode; // 판 위에 뜨는 창
 }): JSX.Element {
+  const view = flipped ? BROWN_VIEW : PINK_VIEW;
+  const { colOf, rowOf } = view;
+  const startCursor: Square = flipped ? 'e7' : 'e2';
+
   // 앞으로 둔 수만 미끄러지듯 움직인다. 되돌리기·새 판·이어서 하기에서는 바로 놓인다(렌더 중 조정)
   const [seenIndex, setSeenIndex] = useState(lastMoveIndex);
   const [animate, setAnimate] = useState(false);
   // 키보드로 고르는 칸. 마지막으로 누른 칸에서 이어지므로, 말을 옮기면 그 말을 따라간다
-  const [cursor, setCursor] = useState<Square>(state.last?.to ?? START_CURSOR);
+  const [cursor, setCursor] = useState<Square>(state.last?.to ?? startCursor);
   const [seenLast, setSeenLast] = useState(state.last);
+  const [ownMove, setOwnMove] = useState(state.last); // 아래쪽에 앉은 사람이 둔 마지막 수
   if (seenIndex !== lastMoveIndex) {
     setSeenIndex(lastMoveIndex);
     setSeenLast(state.last);
-    // 한 수 되돌리면 말이 돌아간 칸으로, 새 판이면 처음 칸으로
+    if (lastMoveIndex > seenIndex && turnOf(state) === (flipped ? 0 : 1)) setOwnMove(state.last);
+    // 되돌리면 말이 돌아간 칸으로(컴퓨터의 수와 함께 되돌리면 내 말 쪽으로), 새 판이면 처음 칸으로
     if (lastMoveIndex === seenIndex - 1 && seenLast) setCursor(seenLast.from);
-    else if (lastMoveIndex === 0) setCursor(START_CURSOR);
+    else if (lastMoveIndex === seenIndex - 2 && ownMove?.to === cursor) setCursor(ownMove.from);
+    else if (lastMoveIndex === 0) setCursor(startCursor);
     setAnimate(lastMoveIndex > seenIndex);
   }
   const slides = animate ? slidesOf(state.last, pieces) : new Map<Square, Square>();
@@ -120,7 +133,7 @@ export function Board({
       const step = ARROW_STEPS[e.key];
       if (step) {
         e.preventDefault();
-        const next = stepFrom(cursor, step);
+        const next = view.stepFrom(cursor, step);
         setCursor(next);
         cellOf(next)?.focus({ preventScroll: true });
       } else if (e.key === ' ' && document.activeElement === document.body) {
@@ -133,13 +146,13 @@ export function Board({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [cursor, blocked]);
+  }, [cursor, blocked, view]);
 
   return (
     <div className="chess-board">
       <div className="chess-board__inner">
         <div ref={cells} className="chess-cells" role="group" aria-label="체스판">
-          {CELLS.map((square) => {
+          {view.cells.map((square) => {
             const piece = pieces.get(square);
             const target = targets.get(square);
             const isScared = scared.has(square);
@@ -196,7 +209,7 @@ export function Board({
         {selected && arrows.length > 0 && (
           <svg className="chess-arrows" viewBox="0 0 8 8" aria-hidden="true">
             {arrows.map((from) => (
-              <Arrow key={from} from={from} to={selected} />
+              <Arrow key={from} from={from} to={selected} view={view} />
             ))}
           </svg>
         )}

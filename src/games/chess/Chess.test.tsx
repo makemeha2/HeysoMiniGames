@@ -1,6 +1,6 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppDataProvider } from '../../core/AppDataContext';
 import { getGames } from '../../core/registry';
 import { defaultData, loadData, STORAGE_KEY } from '../../core/storage';
@@ -198,5 +198,89 @@ describe('체스 화면', () => {
       await user.keyboard('{ArrowUp}');
       expect(cell('e3')).not.toHaveFocus();
     });
+  });
+});
+
+describe('잡은 말 보여주기', () => {
+  it('잡은 쪽에 모이고, 되돌리면 사라진다', async () => {
+    const { user, click } = setup();
+    expect(screen.queryByText(/잡은 말$/)).toBeNull();
+    await click('e2', 'e4', 'd7', 'd5', 'e4', 'd5');
+    expect(screen.getByRole('group', { name: '분홍이 잡은 말: 폰' })).toBeInTheDocument();
+    await click('d8', 'd5');
+    expect(screen.getByRole('group', { name: '갈색이 잡은 말: 폰' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '되돌리기' }));
+    expect(screen.queryByRole('group', { name: /갈색이 잡은 말/ })).toBeNull();
+  });
+});
+
+describe('복기하기', () => {
+  // 폰끼리 한 번, 퀸이 한 번 잡고 분홍이 기권한 판
+  async function finishAndReplay() {
+    vi.useFakeTimers();
+    setup();
+    for (const s of ['e2', 'e4', 'd7', 'd5', 'e4', 'd5', 'd8', 'd5']) fireEvent.click(cell(s));
+    fireEvent.click(screen.getByRole('button', { name: '기권' }));
+    fireEvent.click(screen.getByRole('button', { name: '기권할게요' }));
+    act(() => void vi.advanceTimersByTime(1500));
+    fireEvent.click(screen.getByRole('button', { name: '복기하기' }));
+  }
+  afterEach(() => void vi.useRealTimers());
+  const count = () => within(screen.getByRole('group', { name: '복기' })).getByText(/수$/).textContent;
+  const key = (k: string) => fireEvent.keyDown(window, { key: k });
+  const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+
+  it('처음부터 한 수씩 넘겨 보고, 그때의 판과 잡은 말을 보여 준다', async () => {
+    await finishAndReplay();
+    const stats = loadData().stats;
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(count()).toBe('0 / 4수');
+    expect(cell('e2')).toHaveAccessibleName(/분홍 폰/);
+    expect(screen.getByRole('button', { name: '다음' })).toHaveFocus();
+    press('이전');
+    expect(count()).toBe('0 / 4수');
+    press('다음');
+    expect(notice()).toHaveTextContent('분홍 폰 e2 → e4');
+    key('ArrowRight');
+    key('ArrowRight');
+    expect(notice()).toHaveTextContent('분홍 폰 e4 → d5, 폰을 잡았어요!');
+    expect(screen.getByRole('group', { name: '분홍이 잡은 말: 폰' })).toBeInTheDocument();
+    key('ArrowLeft');
+    expect(screen.queryByRole('group', { name: /잡은 말/ })).toBeNull();
+    key('End');
+    key('ArrowRight');
+    expect(count()).toBe('4 / 4수');
+    key('Home');
+    expect(count()).toBe('0 / 4수');
+    fireEvent.click(cell('e2')); // 보기만 한다
+    expect(labelled('갈 수 있어요')).toHaveLength(0);
+    expect(loadData().stats).toEqual(stats);
+  });
+
+  it('자동 재생은 1초에 한 수씩 가다 끝에서 멈추고, 직접 넘기면 멈춘다', async () => {
+    await finishAndReplay();
+    press('자동 재생');
+    act(() => void vi.advanceTimersByTime(1000));
+    expect(count()).toBe('1 / 4수');
+    key('ArrowRight');
+    act(() => void vi.advanceTimersByTime(3000));
+    expect(count()).toBe('2 / 4수');
+    press('자동 재생');
+    for (let i = 0; i < 4; i++) act(() => void vi.advanceTimersByTime(1000));
+    expect(count()).toBe('4 / 4수');
+    press('자동 재생'); // 끝에서 누르면 처음부터
+    expect(count()).toBe('0 / 4수');
+  });
+
+  it('결과 보기로 돌아가거나 새 판을 하면 복기가 끝난다', async () => {
+    await finishAndReplay();
+    press('결과 보기');
+    expect(screen.queryByRole('group', { name: '복기' })).toBeNull();
+    expect(cell('d5')).toHaveAccessibleName(/갈색 퀸/);
+    press('복기하기');
+    press('새 판');
+    expect(screen.queryByRole('group', { name: '복기' })).toBeNull();
+    fireEvent.click(cell('e2'));
+    expect(labelled('갈 수 있어요')).toHaveLength(2);
   });
 });

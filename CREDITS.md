@@ -18,3 +18,7 @@
 ## 라이브러리
 
 - **chess.js** — Jeff Hlywa, BSD 2-Clause. 체스 규칙 검사에 쓴다. 전문은 `public/licenses/chess.js.txt`이고 앱과 함께 배포한다.
+- **Stockfish.js 19** (경량판, `public/engine/`) — Chess.com, LLC와 Stockfish 개발자들, GPL v3. "컴퓨터와 체스"에서 컴퓨터가 둘 수를 계산한다.
+  - npm 패키지 `stockfish@19.0.2`의 `stockfish-19-lite-single.js`와 `.wasm`을 고치지 않고 그대로 쓴다.
+  - 소스: https://github.com/nmrugg/stockfish.js (원본 엔진: https://github.com/official-stockfish/Stockfish)
+  - 라이선스 전문은 `public/licenses/stockfish.js.txt`이고 앱과 함께 배포한다.

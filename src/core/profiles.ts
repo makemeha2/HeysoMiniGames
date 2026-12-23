@@ -78,6 +78,17 @@ export function bestBefore(d: AppData, gameId: string, profileId: string, record
   return d.puzzleStats[gameId]?.[profileId]?.[recordKey]?.bestMs ?? null;
 }
 
+/** 컴퓨터와 둔 전적은 난이도마다 따로 센다. 2인 전적과 섞이지 않게 stats의 칸 이름을 나눈다 */
+export const levelStatsKey = (gameId: string, level: string): string => `${gameId}:${level}`;
+
+/** 컴퓨터와 둔 한 판: 사람의 기록만 남긴다 */
+export function recordVsComputer(d: AppData, statsKey: string, profileId: string, result: keyof WLD): AppData {
+  const perPlayer = d.stats[statsKey] ?? {};
+  const cur = perPlayer[profileId] ?? { win: 0, loss: 0, draw: 0 };
+  const next = { ...perPlayer, [profileId]: { ...cur, [result]: cur[result] + 1 } };
+  return { ...d, stats: { ...d.stats, [statsKey]: next } };
+}
+
 export function recordResult(
   d: AppData,
   gameId: string,
