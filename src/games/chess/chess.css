@@ -1,0 +1,411 @@
+/* ── 체스 ──────────────────────────────────
+   안내는 옆에 두고, 판이 남은 높이를 모두 쓴다. */
+
+.chess {
+  --light: #f4f8e8;
+  --dark: #b5d398;
+  --danger: #f28c28; /* 노리는 상대 말 */
+  --go: #2f7fb5; /* 갈 수 있는 칸 */
+
+  display: flex;
+  flex: 1;
+  gap: 16px;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+}
+
+.chess-piece {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.chess-badge {
+  width: 40px;
+  height: 40px;
+}
+
+/* ── 안내 ── */
+.chess-info {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 14px;
+  justify-content: center;
+  width: 220px;
+}
+
+/* 글이 길어져도 판이 흔들리지 않게 자리를 잡아 둔다 */
+.chess-notice {
+  display: grid;
+  place-items: center;
+  min-height: 7.2em;
+  padding: 10px 12px;
+  font-size: 1.2rem;
+  line-height: 1.4;
+  text-align: center;
+  word-break: keep-all;
+  background: var(--pink-soft);
+  border: 3px solid transparent;
+  border-radius: 18px;
+}
+
+.chess-notice--check {
+  border-color: var(--danger);
+}
+
+.chess-legend {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 1rem;
+  list-style: none;
+  background: var(--paper);
+  border-radius: 18px;
+}
+
+.chess-legend li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  word-break: keep-all;
+}
+
+.chess-legend__pig,
+.chess-legend__ring {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.chess-legend__ring {
+  background: var(--dark);
+  border: 4px solid var(--danger);
+  border-radius: 6px;
+}
+
+/* ── 판 ── */
+.chess-area {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+}
+
+.chess-board {
+  width: min(100cqw, 100cqh - 8px);
+  aspect-ratio: 1;
+  padding: 1.4%;
+  background: #b98d62;
+  border-radius: 20px;
+  box-shadow:
+    0 6px 0 #8f6a45,
+    0 12px 24px var(--shadow);
+}
+
+/* 겹치는 순서: 칸 < 움직이는 말(1) < 화살표(2) < 승진 창(3). 결과 화면 위로는 나가지 않는다 */
+.chess-board__inner {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+}
+
+.chess-cells {
+  display: grid;
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  width: 100%;
+  height: 100%;
+}
+
+.chess-cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: var(--square);
+  border: 0;
+  cursor: pointer;
+}
+
+.chess-cell--light {
+  --square: var(--light);
+}
+
+.chess-cell--dark {
+  --square: var(--dark);
+}
+
+.chess-cell[aria-disabled='true'] {
+  cursor: default;
+}
+
+.chess-cell--last {
+  background: color-mix(in srgb, #ffe27a 55%, var(--square));
+}
+
+.chess-cell--selected {
+  background: #ffd84d;
+}
+
+.chess-cell--moving {
+  z-index: 1;
+}
+
+.chess-cell:focus-visible {
+  z-index: 1;
+  outline: 4px solid var(--ink);
+  outline-offset: -4px;
+}
+
+.chess-cell--attacker::after {
+  position: absolute;
+  inset: 0;
+  border: clamp(3px, 0.8cqh, 6px) solid var(--danger);
+  border-radius: 6px;
+  content: '';
+}
+
+@media (hover: hover) {
+  .chess-cell:not([aria-disabled='true'], .chess-cell--selected):hover {
+    background: color-mix(in srgb, #fff3b8 60%, var(--square));
+  }
+}
+
+.chess-cell__rank,
+.chess-cell__file {
+  position: absolute;
+  z-index: 1;
+  font-size: clamp(10px, 1.9cqh, 15px);
+  line-height: 1;
+  opacity: 0.75;
+}
+
+.chess-cell__rank {
+  top: 4%;
+  left: 5%;
+}
+
+.chess-cell__file {
+  right: 5%;
+  bottom: 4%;
+}
+
+.chess-cell__piece {
+  position: absolute;
+  inset: 0;
+}
+
+.chess-cell__piece--slide {
+  animation: chess-slide 0.28s ease-out;
+}
+
+.chess-cell__dot {
+  position: absolute;
+  inset: 34%;
+  background: var(--go);
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  opacity: 0.85;
+}
+
+.chess-cell__capture {
+  position: absolute;
+  inset: 5%;
+  border: clamp(3px, 0.8cqh, 6px) dashed var(--go);
+  border-radius: 50%;
+}
+
+@keyframes chess-slide {
+  from {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* ── 겁먹은 말: 잠깐 떨고 쉰다 ── */
+.chess-piece__shake {
+  animation: chess-shake 2.4s linear infinite;
+}
+
+.chess-piece__sweat {
+  animation: chess-sweat 1.5s ease-in infinite;
+}
+
+@keyframes chess-shake {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  4%,
+  12%,
+  20%,
+  28%,
+  36%,
+  44% {
+    transform: translateX(-1.6px);
+  }
+  8%,
+  16%,
+  24%,
+  32%,
+  40%,
+  48% {
+    transform: translateX(1.6px);
+  }
+}
+
+@keyframes chess-sweat {
+  0% {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  25%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+
+/* ── 노리는 화살표: 누르기는 아래 칸이 받는다 ── */
+.chess-arrows {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.chess-arrow {
+  opacity: 0.85;
+}
+
+.chess-arrow path {
+  fill: none;
+  stroke: var(--danger);
+  stroke-width: 0.13;
+  stroke-linecap: round;
+}
+
+.chess-arrow polygon {
+  fill: var(--danger);
+}
+
+/* ── 승진 창 ── */
+.chess-popup-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--cream) 45%, transparent);
+}
+
+.chess-popup {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  max-width: 96%;
+  padding: 18px 20px;
+  background: var(--paper);
+  border: 4px solid var(--pink-deep);
+  border-radius: 22px;
+  outline: none;
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--ink) 35%, transparent);
+}
+
+.chess-popup__title {
+  font-size: 1.35rem;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.chess-popup__choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 100px));
+  gap: 10px;
+}
+
+.chess-popup__choice {
+  padding: 6px;
+  font-size: 1.1rem;
+  background: var(--light);
+  border: 3px solid var(--pink-soft);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.chess-popup__choice .chess-piece {
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.chess-popup__choice:hover {
+  background: var(--pink-soft);
+  border-color: var(--pink-deep);
+}
+
+/* ── 규칙 창의 말 소개 ── */
+.chess-guide {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chess-guide__item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 1.05rem;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
+.chess-guide__item .chess-piece {
+  flex: none;
+  width: 54px;
+  height: 54px;
+}
+
+.chess-guide__item strong {
+  font-weight: 400;
+  color: #b03a68;
+}
+
+@media (max-width: 900px) {
+  .chess {
+    flex-direction: column;
+  }
+
+  .chess-info {
+    flex-direction: row;
+    align-items: center;
+    width: auto;
+  }
+
+  .chess-notice {
+    flex: 1;
+    min-height: 3.4em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chess-cell__piece--slide,
+  .chess-piece__shake,
+  .chess-piece__sweat {
+    animation: none;
+  }
+}

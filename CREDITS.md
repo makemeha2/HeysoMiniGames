@@ -14,3 +14,7 @@
   - `pig-oink.mp3` (실수, 차례 건너뛰기): "Pig Oink" by qubodup, https://freesound.org/people/qubodup/sounds/442906/
   - `pig-squeak.mp3` (이겼을 때, 기억력 카드에서 짝을 찾았을 때): "Pig Squeak" by qubodup, https://freesound.org/people/qubodup/sounds/442904/
   - 두 소리는 josepharaoh99의 CC0 녹음 "Angry Pig Oinking"(https://freesound.org/people/Jofae/sounds/352698/)을 다듬은 것이다. freesound의 고음질 미리듣기 mp3를 그대로 썼다.
+
+## 라이브러리
+
+- **chess.js** — Jeff Hlywa, BSD 2-Clause. 체스 규칙 검사에 쓴다. 전문은 `public/licenses/chess.js.txt`이고 앱과 함께 배포한다.

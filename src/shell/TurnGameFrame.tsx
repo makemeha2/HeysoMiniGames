@@ -9,13 +9,15 @@ import { RulesDialog } from './RulesDialog';
 import { useHotkeys } from './useHotkeys';
 import './TurnGameFrame.css';
 
-type OpenDialog = 'resign' | 'newGame' | 'rules' | null;
+type OpenDialog = 'resign' | 'draw' | 'newGame' | 'rules' | null;
 
 const RESULT_DELAY_MS = 1500;
 
 // 기권은 지금 차례인 사람이 하므로, 다른 사람이 실수로 누르지 않게 그 이름을 부른다.
+// 무승부 제안은 반대로 상대에게 묻는다.
 const CONFIRMS = {
-  resign: { message: (name: string) => `${name}, 정말 기권할까요? 기권하면 진 걸로 기록돼요.`, yes: '기권할게요' },
+  resign: { message: (name: string, _other: string) => `${name}, 정말 기권할까요? 기권하면 진 걸로 기록돼요.`, yes: '기권할게요' },
+  draw: { message: (name: string, other: string) => `${name}의 무승부 제안이에요. ${other}, 이 판은 비길까요?`, yes: '비길래요' },
   newGame: { message: () => '새 판을 시작할까요? 지금 판은 기록되지 않아요.', yes: '새 판 시작' },
 } as const;
 
@@ -31,6 +33,7 @@ export function TurnGameFrame({
   onExit,
   onSetup,
   allowUndo = true,
+  allowDraw = false,
   resultReady = true,
   resultDetail,
   children,
@@ -42,6 +45,7 @@ export function TurnGameFrame({
   onExit: () => void;
   onSetup?: () => void; // 있으면 결과 화면에 '판 고르기'를 둔다(판 크기 등 옵션이 있는 게임)
   allowUndo?: boolean; // false면 되돌리기 버튼을 두지 않는다
+  allowDraw?: boolean; // true면 '무승부 제안' 버튼을 둔다
   resultReady?: boolean; // false인 동안은 승부가 나도 이긴 소리와 결과 화면을 미룬다(칸 세기 등)
   resultDetail?: string; // 결과 화면에 덧붙이는 한 줄 설명
   children: ReactNode;
@@ -152,6 +156,12 @@ export function TurnGameFrame({
             <FrameIcon name="flag" />
             <span>기권</span>
           </button>
+          {allowDraw && (
+            <button type="button" className="frame-btn" disabled={finished} onClick={() => setDialog('draw')}>
+              <FrameIcon name="draw" />
+              <span>무승부 제안</span>
+            </button>
+          )}
           <button type="button" className="frame-btn" aria-keyshortcuts="F1" onClick={() => setDialog('rules')}>
             <FrameIcon name="rules" />
             <span>규칙</span>
@@ -179,12 +189,12 @@ export function TurnGameFrame({
         )}
       </main>
 
-      {(dialog === 'resign' || dialog === 'newGame') && (
+      {(dialog === 'resign' || dialog === 'draw' || dialog === 'newGame') && (
         <ConfirmDialog
           key={dialog}
-          message={CONFIRMS[dialog].message(players[game.current].name)}
+          message={CONFIRMS[dialog].message(players[game.current].name, players[game.current === 0 ? 1 : 0].name)}
           yes={CONFIRMS[dialog].yes}
-          onYes={dialog === 'resign' ? game.resign : game.newGame}
+          onYes={{ resign: game.resign, draw: game.agreeDraw, newGame: game.newGame }[dialog]}
           onClose={close}
         />
       )}

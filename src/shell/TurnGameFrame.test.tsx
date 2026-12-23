@@ -22,6 +22,7 @@ function fakeGame(over: Partial<TurnGame<unknown, unknown>> = {}): TurnGame<unkn
     play: vi.fn(() => true),
     undo: vi.fn(),
     resign: vi.fn(),
+    agreeDraw: vi.fn(),
     newGame: vi.fn(),
     ...over,
   };
@@ -86,6 +87,28 @@ describe('TurnGameFrame', () => {
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '기권할게요' }));
     expect(game.resign).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it("'무승부 제안'은 allowDraw일 때만 있고, 상대가 받아들여야 비긴다", async () => {
+    const { user, game, onExit, rerender } = setup();
+    expect(screen.queryByRole('button', { name: '무승부 제안' })).not.toBeInTheDocument();
+
+    rerender(
+      <TurnGameFrame def={DEF} players={[MOM, KID]} game={game} pieceFor={() => null} onExit={onExit} allowDraw>
+        <p>판</p>
+      </TurnGameFrame>,
+    );
+    await user.click(screen.getByRole('button', { name: '무승부 제안' }));
+    const ask = screen.getByRole('dialog');
+    expect(ask).toHaveTextContent('엄마의 무승부 제안이에요. 아이, 이 판은 비길까요?');
+    await user.keyboard('{Escape}');
+    expect(onExit).not.toHaveBeenCalled();
+    await user.click(within(ask).getByRole('button', { name: '아니요' }));
+    expect(game.agreeDraw).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: '무승부 제안' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '비길래요' }));
+    expect(game.agreeDraw).toHaveBeenCalledTimes(1);
   });
 
   it('기권 확인 창은 지금 차례인 사람의 이름을 부른다', async () => {
