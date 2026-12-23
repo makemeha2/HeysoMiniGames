@@ -333,3 +333,24 @@
   justify-content: center;
   margin: 12px 0;
 }
+
+/* 좁은 창: 버튼을 글자만 남겨 플레이어 이름 자리를 지킨다 */
+@media (max-width: 1200px) {
+  .frame-bar {
+    gap: 10px;
+    padding: 8px 10px;
+  }
+
+  .frame-bar__buttons {
+    gap: 6px;
+  }
+
+  .frame-bar__buttons .frame-btn {
+    padding: 8px 9px;
+    font-size: 1.05rem;
+  }
+
+  .frame-bar__buttons .frame-btn svg {
+    display: none;
+  }
+}

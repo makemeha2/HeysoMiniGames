@@ -4,12 +4,14 @@ export interface TurnSession<S> {
   history: S[];
   resignedBy: PlayerIndex | null;
   recorded: boolean;
+  agreedDraw?: true; // 두 사람이 비기기로 했다(끝난 판은 저장하지 않으므로 저장에는 남지 않는다)
 }
 
 export type TurnAction<M> =
   | { type: 'move'; move: M }
   | { type: 'undo' }
   | { type: 'resign' }
+  | { type: 'agreeDraw' }
   | { type: 'newGame' }
   | { type: 'markRecorded' };
 
@@ -21,9 +23,10 @@ export function createSession<S, M>(rules: TurnBasedRules<S, M>): TurnSession<S>
   return { history: [rules.init()], resignedBy: null, recorded: false };
 }
 
-// 기권이 있으면 상대가 이긴다.
+// 기권이 있으면 상대가 이기고, 비기기로 했으면 무승부다.
 export function sessionOutcome<S, M>(rules: TurnBasedRules<S, M>, s: TurnSession<S>): Outcome {
   if (s.resignedBy !== null) return { kind: 'win', winner: s.resignedBy === 0 ? 1 : 0 };
+  if (s.agreedDraw) return { kind: 'draw' };
   return rules.outcome(last(s));
 }
 
@@ -48,6 +51,9 @@ export function turnReducer<S, M>(
       case 'resign':
         if (sessionOutcome(rules, s) !== null) return s;
         return { ...s, resignedBy: rules.currentPlayer(last(s)) };
+      case 'agreeDraw':
+        if (sessionOutcome(rules, s) !== null) return s;
+        return { ...s, agreedDraw: true };
       case 'newGame':
         return createSession(rules);
       case 'markRecorded':

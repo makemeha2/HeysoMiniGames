@@ -23,7 +23,9 @@ export function RulesDialog({
 
   useEffect(() => {
     const d = ref.current;
-    if (d && !d.open) d.showModal();
+    if (!d || d.open) return;
+    d.showModal();
+    d.scrollTop = 0; // 맨 아래 '닫기'에 초점이 가면서 내려간 긴 글을 처음부터 보여 준다
   }, []);
 
   const paragraphs = rulesHelp

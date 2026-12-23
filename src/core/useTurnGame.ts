@@ -20,6 +20,7 @@ export interface TurnGame<S, M> {
   play(m: M): boolean;
   undo(): void;
   resign(): void;
+  agreeDraw(): void; // 두 사람이 합의한 무승부
   newGame(): void;
 }
 
@@ -141,6 +142,7 @@ export function useTurnGame<S, M>({
   const play = useCallback((m: M) => send({ type: 'move', move: m }), [send]);
   const undo = useCallback(() => void send({ type: 'undo' }), [send]);
   const resign = useCallback(() => void send({ type: 'resign' }), [send]);
+  const agreeDraw = useCallback(() => void send({ type: 'agreeDraw' }), [send]);
   const newGame = useCallback(() => void send({ type: 'newGame' }), [send]);
 
   const outcome = useMemo(() => sessionOutcome(rules, session), [rules, session]);
@@ -155,6 +157,7 @@ export function useTurnGame<S, M>({
     play,
     undo,
     resign,
+    agreeDraw,
     newGame,
   };
 }
