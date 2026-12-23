@@ -3,6 +3,7 @@ import { useAppData } from '../core/AppDataContext';
 import { addProfile, MAX_NAME, PROFILE_COLORS, removeProfile, renameProfile } from '../core/profiles';
 import { playSound } from '../core/sound';
 import { exportData, importData, type AppData, type Settings } from '../core/storage';
+import { CreditsSection } from './CreditsSection';
 import './Pages.css';
 
 const COLOR_NAMES: Record<string, string> = {
@@ -342,6 +343,8 @@ export function SettingsPage({ onHome }: { onHome: () => void }): JSX.Element {
           </p>
         )}
       </section>
+
+      <CreditsSection />
 
       {deletingProfile && (
         <ConfirmDialog

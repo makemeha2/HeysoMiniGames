@@ -210,6 +210,49 @@
   text-align: center;
 }
 
+/* 이 앱에 쓰인 것들 */
+.credits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.credits__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+  padding: 10px 4px;
+  font-size: 1.1rem;
+  border-bottom: 2px solid var(--pink-soft);
+}
+
+.credits__item:last-child {
+  border-bottom: 0;
+}
+
+.credits__name {
+  margin-right: 8px;
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
+.credits__by {
+  font-size: 1rem;
+  opacity: 0.85;
+}
+
+.credits__links {
+  display: flex;
+  gap: 16px;
+}
+
+.credits__links a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
 /* 게임 옵션 고르기 */
 .option-picker {
   display: grid;

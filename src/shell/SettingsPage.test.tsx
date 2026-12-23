@@ -18,6 +18,12 @@ const saved = () => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
 const file = (text: string) => new File([text], 'x.json', { type: 'application/json' });
 
 describe('SettingsPage', () => {
+  it('맨 아래에 이 앱에 쓰인 것들 칸이 있다', () => {
+    renderPage();
+    const headings = screen.getAllByRole('heading', { level: 2 });
+    expect(headings.at(-1)).toHaveTextContent('이 앱에 쓰인 것들');
+  });
+
   it('효과음 끄기 토글이 settings.sound를 false로 저장', async () => {
     renderPage();
     await userEvent.click(screen.getByRole('checkbox', { name: /효과음/ }));
