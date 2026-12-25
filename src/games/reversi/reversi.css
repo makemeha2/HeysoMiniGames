@@ -242,3 +242,45 @@
     transition: none;
   }
 }
+
+/* ── 폰·태블릿 ── */
+[data-layout] {
+  .reversi {
+    display: contents;
+  }
+
+  .reversi-info {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    grid-area: info;
+    justify-content: flex-start;
+    min-height: 88px; /* 건너뛰기 안내가 나타나도 판이 흔들리지 않게 */
+    overflow-y: auto;
+  }
+
+  .reversi-area {
+    grid-area: board;
+  }
+
+  .reversi-score__item {
+    min-width: 0;
+  }
+
+  .reversi-notice {
+    text-align: center;
+    word-break: keep-all;
+  }
+}
+
+[data-layout='side'] .reversi-score {
+  flex-direction: column;
+  align-self: stretch;
+}
+
+[data-layout='side'] .reversi-score__name {
+  flex: 1;
+}
+
+[data-phone][data-layout='side'] .reversi-info {
+  min-height: 0;
+}

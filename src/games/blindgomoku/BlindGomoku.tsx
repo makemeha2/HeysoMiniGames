@@ -6,6 +6,7 @@ import { useTurnGame } from '../../core/useTurnGame';
 import { TurnGameFrame } from '../../shell/TurnGameFrame';
 import { Board, type Cover } from '../gomoku/Board';
 import { gomokuRules, winningLine } from '../gomoku/rules';
+import { useTwoStep } from '../gomoku/useTwoStep';
 import { revealDelay, revealDuration, useRevealed } from './reveal';
 import { RulesPicture } from './RulesPicture';
 
@@ -32,6 +33,13 @@ export function BlindGomoku({ players, onExit }: GameProps): JSX.Element {
   // 이기든 비기든 기권하든, 끝나면 색을 드러내고 나서 결과를 알린다
   const over = game.outcome !== null;
   const revealed = useRevealed(over, revealDuration(state));
+  const { boardRef, pending, tap, action } = useTwoStep({
+    state,
+    over,
+    onPlay: (idx) => {
+      if (game.play(idx)) playSound('place');
+    },
+  });
   let cover: Cover | undefined;
   if (!over) cover = { kind: 'hidden' };
   else if (!revealed) cover = { kind: 'revealing', delay: (idx) => revealDelay(state, idx) };
@@ -45,15 +53,16 @@ export function BlindGomoku({ players, onExit }: GameProps): JSX.Element {
       onExit={onExit}
       allowUndo={false}
       resultReady={revealed}
+      actions={action}
     >
       <Board
         state={state}
         winLine={revealed ? winningLine(state) : null}
         over={over}
         cover={cover}
-        onPlay={(idx) => {
-          if (game.play(idx)) playSound('place');
-        }}
+        boardRef={boardRef}
+        pending={pending}
+        onPlay={tap}
       />
     </TurnGameFrame>
   );

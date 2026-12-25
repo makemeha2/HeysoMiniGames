@@ -450,55 +450,24 @@
 
 /* 판 오른쪽에 자리가 없으면 잡은 말을 안내 아래로 옮긴다 */
 @media (max-width: 1200px) {
-  .chess-layout {
-    grid-template-areas:
-      'info board'
-      'taken board'
-      '. bar';
-    grid-template-rows: 1fr auto auto;
-    grid-template-columns: 220px min(100cqw - 236px, 100cqh - 8px - var(--bar));
-  }
+  :root:not([data-layout]) {
+    .chess-layout {
+      grid-template-areas:
+        'info board'
+        'taken board'
+        '. bar';
+      grid-template-rows: 1fr auto auto;
+      grid-template-columns: 220px min(100cqw - 236px, 100cqh - 8px - var(--bar));
+    }
 
-  .chess-taken {
-    justify-content: flex-end;
-  }
+    .chess-taken {
+      justify-content: flex-end;
+    }
 
-  .chess-taken__pieces .chess-piece {
-    width: 32px;
-    height: 32px;
-  }
-}
-
-@media (max-width: 900px) {
-  .chess-layout {
-    grid-template-areas: 'info' 'board' 'bar' 'taken';
-    grid-template-rows: auto;
-    grid-template-columns: max(260px, min(100cqw, 100cqh - 230px - var(--bar)));
-    row-gap: 12px;
-  }
-
-  .chess-info {
-    flex-direction: row;
-    align-items: center;
-  }
-
-  .chess-taken {
-    flex-direction: row-reverse;
-    justify-content: space-between;
-  }
-
-  .chess-taken__pieces .chess-piece {
-    width: 24px;
-    height: 24px;
-  }
-
-  .chess-replay {
-    margin-top: 0;
-  }
-
-  .chess-notice {
-    flex: 1;
-    min-height: 3.4em;
+    .chess-taken__pieces .chess-piece {
+      width: 32px;
+      height: 32px;
+    }
   }
 }
 
@@ -507,5 +476,214 @@
   .chess-piece__shake,
   .chess-piece__sweat {
     animation: none;
+  }
+}
+
+/* ── 폰·태블릿 ── */
+[data-layout] {
+  .chess,
+  .chess-layout {
+    display: contents;
+  }
+
+  .chess-area {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    container-type: size;
+  }
+
+  .chess-board {
+    width: min(100cqw, 100cqh - 8px);
+  }
+
+  .chess-info {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .chess-taken {
+    grid-area: extra;
+    gap: 4px;
+  }
+
+  /* 아직 잡은 말이 없어도 자리를 잡아 둔다 */
+  .chess-taken > div {
+    min-height: 32px;
+  }
+
+  .chess-taken > div > div {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .chess-taken__label {
+    flex: none;
+    margin: 0;
+  }
+
+  .chess-taken__pieces {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  .chess-taken__pieces .chess-piece {
+    flex: 0 1 32px;
+    min-width: 0;
+    height: 32px;
+  }
+
+  .chess-replay {
+    margin-top: 0;
+  }
+}
+
+[data-layout='stack'] {
+  .chess-info {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .chess-notice {
+    flex: 1;
+    min-height: 3.6em;
+  }
+}
+
+[data-layout='side'] {
+  .chess-taken > div {
+    min-height: 56px;
+  }
+
+  .chess-taken > div > div {
+    display: block;
+  }
+
+  .chess-replay {
+    flex-wrap: wrap;
+    height: auto;
+  }
+}
+
+/* 복기 버튼은 그림만 보인다(이름은 화면 읽기 프로그램에 남는다) */
+[data-layout='side'],
+[data-phone] {
+  .chess-replay {
+    gap: 6px;
+  }
+
+  .chess-replay .frame-btn {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 44px;
+    padding: 6px;
+  }
+
+  .chess-replay .frame-btn span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .chess-replay__count {
+    min-width: 5em;
+    font-size: 1rem;
+  }
+}
+
+[data-phone] {
+  .chess-legend {
+    display: none;
+  }
+
+  .chess-notice {
+    min-height: 3.3em;
+    padding: 4px 10px;
+    font-size: 1.05rem;
+    line-height: 1.3;
+  }
+
+  .chess-taken__label {
+    font-size: 0.85rem;
+  }
+
+  .chess-taken > div {
+    min-height: 22px;
+  }
+
+  .chess-taken__pieces .chess-piece {
+    flex-basis: 22px;
+    height: 22px;
+  }
+
+  .chess-popup {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .chess-popup__title {
+    font-size: 1rem;
+  }
+
+  .chess-popup__choices {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .chess-popup__choice {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    min-width: 96px;
+    min-height: 46px;
+    padding: 2px 8px;
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+
+  .chess-popup__choice .chess-piece {
+    flex: none;
+    width: 34px;
+  }
+
+  .chess-guide {
+    grid-template-columns: 1fr;
+  }
+}
+
+[data-phone][data-layout='side'] {
+  .chess-taken {
+    gap: 2px;
+  }
+
+  .chess-taken > div > div {
+    display: flex;
+  }
+}
+
+/* 낮은 폰에서 복기할 때는 잡은 말을 접어 판 자리를 지킨다 */
+@media (max-height: 640px) {
+  [data-phone] .chess-layout--replay .chess-taken {
+    display: none;
+  }
+}
+
+/* 가로로 든 폰: 복기 버튼을 한 줄에 넣어 안내 높이를 남긴다 */
+[data-phone][data-layout='side'] {
+  .chess-replay {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+
+  .chess-replay .frame-btn {
+    padding: 4px;
+  }
+
+  .chess-replay__count {
+    min-width: 4em;
+    font-size: 0.9rem;
   }
 }

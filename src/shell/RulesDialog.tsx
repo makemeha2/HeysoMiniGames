@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type JSX, type ReactNode } from 'react';
+import { useLayout } from '../core/layout';
 import { FrameIcon } from './FrameIcon';
 
 /**
@@ -20,6 +21,7 @@ export function RulesDialog({
 }): JSX.Element {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const { mode } = useLayout();
 
   useEffect(() => {
     const d = ref.current;
@@ -44,15 +46,17 @@ export function RulesDialog({
         ))}
       </div>
       {picture && <div className="frame-rules__picture">{picture}</div>}
-      <p className="frame-rules__keys">
-        단축키:{' '}
-        {canUndo && (
-          <>
-            <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기 ·{' '}
-          </>
-        )}
-        <kbd>Esc</kbd> 홈으로 · <kbd>F1</kbd> 규칙
-      </p>
+      {mode === 'desktop' && (
+        <p className="frame-rules__keys">
+          단축키:{' '}
+          {canUndo && (
+            <>
+              <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기 ·{' '}
+            </>
+          )}
+          <kbd>Esc</kbd> 홈으로 · <kbd>F1</kbd> 규칙
+        </p>
+      )}
       <div className="frame-dialog__actions">
         <button type="button" className="frame-btn frame-btn--primary" autoFocus onClick={() => ref.current?.close()}>
           <FrameIcon name="check" />

@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState, type CSSProperties, type JSX, type ReactNode } from 'react';
+import { useLayout } from '../core/layout';
 import type { GameDefinition, PlayerIndex, Profile } from '../core/types';
 import { useSound } from '../core/useSound';
 import type { TurnGame } from '../core/useTurnGame';
 import { ConfirmDialog } from './ConfirmDialog';
 import { FrameIcon } from './FrameIcon';
+import { FrameActionButton, FrameMenu, FrameMenuButton, type FrameAction } from './FrameMenu';
 import { ResultOverlay } from './ResultOverlay';
 import { RulesDialog } from './RulesDialog';
 import { useHotkeys } from './useHotkeys';
 import './TurnGameFrame.css';
 
-type OpenDialog = 'resign' | 'draw' | 'newGame' | 'rules' | null;
+type OpenDialog = 'resign' | 'draw' | 'newGame' | 'rules' | 'menu' | null;
 
 const RESULT_DELAY_MS = 1500;
 
@@ -38,6 +40,7 @@ export function TurnGameFrame({
   resultReady = true,
   resultDetail,
   onReplay,
+  actions,
   children,
 }: {
   def: Pick<GameDefinition, 'name' | 'rulesHelp' | 'RulesPicture'>;
@@ -52,9 +55,11 @@ export function TurnGameFrame({
   resultReady?: boolean; // false인 동안은 승부가 나도 이긴 소리와 결과 화면을 미룬다(칸 세기 등)
   resultDetail?: string; // 결과 화면에 덧붙이는 한 줄 설명
   onReplay?: (on: boolean) => void; // 있으면 결과 화면에 '복기하기'를 둔다. 결과 화면으로 돌아오면 false로 부른다
+  actions?: ReactNode; // 버튼 줄 맨 앞에 두는 게임만의 버튼. 폰에서도 메뉴에 넣지 않고 바로 보인다
   children: ReactNode;
 }): JSX.Element {
   const [dialog, setDialog] = useState<OpenDialog>(null);
+  const { phone } = useLayout();
   const close = () => setDialog(null);
   const finished = game.outcome !== null;
   const asker: PlayerIndex = computer === undefined ? game.current : computer === 0 ? 1 : 0; // 버튼을 누르는 사람
@@ -106,6 +111,17 @@ export function TurnGameFrame({
   // 끝난 판은 이미 기록됐으니 새 판을 바로 시작한다
   const askNewGame = () => (finished ? game.newGame() : setDialog('newGame'));
 
+  // 폰에서는 ☰ 메뉴에 들어가는 버튼들
+  const more: FrameAction[] = [
+    { icon: 'restart', label: '새 판', onClick: askNewGame },
+    { icon: 'flag', label: '기권', disabled: finished, onClick: () => setDialog('resign') },
+    ...(allowDraw && !(finished && peeking)
+      ? [{ icon: 'draw', label: '무승부 제안', disabled: finished, onClick: () => setDialog('draw') } as const]
+      : []),
+    { icon: 'rules', label: '규칙', keys: 'F1', onClick: () => setDialog('rules') },
+    { icon: 'home', label: '홈', keys: 'Escape', onClick: onExit },
+  ];
+
   return (
     <div className="frame">
       <header className="frame-bar">
@@ -130,6 +146,7 @@ export function TurnGameFrame({
         </ol>
 
         <nav className="frame-bar__buttons" aria-label="게임 메뉴">
+          {actions}
           {finished && peeking && (
             <button
               type="button"
@@ -156,29 +173,9 @@ export function TurnGameFrame({
               <span>되돌리기</span>
             </button>
           )}
-          <button type="button" className="frame-btn" onClick={askNewGame}>
-            <FrameIcon name="restart" />
-            <span>새 판</span>
-          </button>
-          <button type="button" className="frame-btn" disabled={finished} onClick={() => setDialog('resign')}>
-            <FrameIcon name="flag" />
-            <span>기권</span>
-          </button>
-          {allowDraw && !(finished && peeking) && (
-            <button type="button" className="frame-btn" disabled={finished} onClick={() => setDialog('draw')}>
-              <FrameIcon name="draw" />
-              <span>무승부 제안</span>
-            </button>
-          )}
-          <button type="button" className="frame-btn" aria-keyshortcuts="F1" onClick={() => setDialog('rules')}>
-            <FrameIcon name="rules" />
-            <span>규칙</span>
-          </button>
-          <button type="button" className="frame-btn" aria-keyshortcuts="Escape" onClick={onExit}>
-            <FrameIcon name="home" />
-            <span>홈</span>
-          </button>
+          {!phone && more.map((a) => <FrameActionButton key={a.label} {...a} />)}
         </nav>
+        {phone && <FrameMenuButton onClick={() => setDialog('menu')} />}
       </header>
 
       <main className="frame-board">
@@ -214,6 +211,7 @@ export function TurnGameFrame({
           onClose={close}
         />
       )}
+      {dialog === 'menu' && <FrameMenu actions={more} onClose={close} />}
       {dialog === 'rules' && (
         <RulesDialog
           name={def.name}
