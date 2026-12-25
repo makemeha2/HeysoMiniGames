@@ -51,6 +51,8 @@ p {
 button {
   font: inherit;
   color: inherit;
+  touch-action: manipulation; /* 빠르게 두 번 눌러도 확대되지 않게 */
+  -webkit-tap-highlight-color: transparent;
 }
 
 :focus-visible {
@@ -109,8 +111,10 @@ button {
   box-shadow: 0 5px 0 var(--pink);
 }
 
-.btn:not(:disabled):hover {
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .btn:not(:disabled):hover {
+    transform: translateY(-2px);
+  }
 }
 
 .btn:not(:disabled):active {
@@ -235,10 +239,12 @@ button {
     border-color 0.12s ease;
 }
 
-.game-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--pink-deep);
-  box-shadow: 0 8px 0 var(--pink-deep);
+@media (hover: hover) {
+  .game-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--pink-deep);
+    box-shadow: 0 8px 0 var(--pink-deep);
+  }
 }
 
 .game-card:active {
@@ -308,6 +314,7 @@ button {
 
 .picker__slots {
   display: grid;
+  grid-template-columns: repeat(var(--count), 1fr);
   gap: 24px;
 }
 
@@ -361,9 +368,11 @@ button {
     opacity 0.12s ease;
 }
 
-.profile-card:not(:disabled):hover {
-  transform: translateY(-3px);
-  border-color: var(--pink);
+@media (hover: hover) {
+  .profile-card:not(:disabled):hover {
+    transform: translateY(-3px);
+    border-color: var(--pink);
+  }
 }
 
 .profile-card:not(:disabled):active {
@@ -395,4 +404,181 @@ button {
 
 .profile-card__name {
   font-size: 1.25rem;
+}
+
+/* ── 폰·태블릿 ── */
+[data-layout] .page {
+  padding: max(20px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+}
+
+[data-phone] {
+  .page {
+    gap: 14px;
+    padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+      max(18px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+
+  .panel {
+    padding: 14px;
+  }
+
+  .actions {
+    gap: 12px;
+  }
+
+  .btn {
+    min-width: 0;
+    min-height: 46px;
+    padding: 8px 18px;
+    font-size: 1.2rem;
+  }
+
+  .actions .btn {
+    flex: 1;
+    max-width: 240px;
+  }
+
+  .mascot__bubble {
+    padding: 7px 12px;
+    font-size: 1rem;
+    word-break: keep-all;
+  }
+}
+
+/* 폰·태블릿: 홈과 준비 화면 */
+[data-layout] {
+  .home__cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    overflow-y: visible;
+  }
+
+  .picker {
+    justify-content: flex-start;
+  }
+}
+
+[data-phone] {
+  .home__title {
+    font-size: 2.1rem;
+    white-space: nowrap;
+  }
+
+  .home__header .mascot__pig svg {
+    width: 64px;
+    height: 64px;
+  }
+
+  .home__section-title {
+    font-size: 1.5rem;
+  }
+
+  .game-card {
+    padding: 10px 12px;
+  }
+
+  .game-card__icon svg {
+    width: 52px;
+    height: 52px;
+  }
+
+  .game-card__name {
+    font-size: 1.35rem;
+  }
+
+  .game-setup__header {
+    gap: 10px;
+  }
+
+  .game-setup__icon svg,
+  .game-setup__header .mascot__pig svg {
+    width: 48px;
+    height: 48px;
+  }
+
+  .game-setup__title {
+    font-size: 1.6rem;
+    word-break: keep-all;
+  }
+
+  .game-setup__header .mascot {
+    flex: none;
+  }
+
+  .game-setup__resume {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .game-setup__resume-text {
+    flex: 1 1 200px;
+    font-size: 1.1rem;
+    word-break: keep-all;
+  }
+
+  .picker,
+  .picker__slots {
+    gap: 14px;
+  }
+
+  .picker__label {
+    margin-bottom: 10px;
+    font-size: 1.3rem;
+  }
+
+  .picker__profiles {
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    gap: 8px;
+  }
+
+  .profile-card {
+    gap: 4px;
+    min-width: 0;
+    padding: 8px 4px;
+  }
+
+  .profile-card__badge {
+    width: 54px;
+    height: 54px;
+  }
+
+  .profile-card__badge svg {
+    width: 42px;
+    height: 42px;
+  }
+
+  .profile-card__name {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    font-size: 1.05rem;
+    line-height: 1.2;
+  }
+
+  /* 시작 버튼은 늘 화면 아래에 보인다 */
+  .picker > .actions,
+  .option-picker > .actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: auto -14px calc(-1 * max(18px, env(safe-area-inset-bottom)));
+    padding: 16px 14px max(18px, env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, var(--cream) 14px);
+  }
+}
+
+[data-phone][data-layout='stack'] {
+  .home__header {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .home__sections,
+  .picker__slots {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home__sections {
+    flex: none;
+    gap: 16px;
+  }
 }

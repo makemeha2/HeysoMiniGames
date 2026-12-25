@@ -45,7 +45,7 @@ export function ChessTable({
   onExit,
   onSetup,
 }: Omit<GameProps, 'players'> & {
-  def: Pick<GameDefinition, 'name' | 'rulesHelp' | 'RulesPicture'>;
+  def: Pick<GameDefinition, 'name' | 'rulesHelp' | 'keysHelp' | 'RulesPicture'>;
   players: [Profile, Profile];
   game: TurnGame<ChessState, ChessMove>;
   computer?: PlayerIndex; // 컴퓨터가 두는 자리. 사람이 늘 아래에 앉는다

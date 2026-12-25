@@ -6,6 +6,7 @@ import { useTurnGame } from '../../core/useTurnGame';
 import { TurnGameFrame } from '../../shell/TurnGameFrame';
 import { Board } from './Board';
 import { gomokuRules, winningLine } from './rules';
+import { useTwoStep } from './useTwoStep';
 
 export const GOMOKU_NAME = '오목';
 export const GOMOKU_RULES_HELP =
@@ -19,16 +20,25 @@ export function Gomoku({ players, onExit }: GameProps): JSX.Element {
   const pair = players as [Profile, Profile];
   const game = useTurnGame({ gameId: 'gomoku', rules: gomokuRules, players: pair, allowUndo: true });
   const playSound = useSound();
+  const over = game.outcome !== null;
+  const { boardRef, pending, tap, action } = useTwoStep({
+    state: game.state,
+    over,
+    onPlay: (idx) => {
+      if (game.play(idx)) playSound('place');
+    },
+  });
 
   return (
-    <TurnGameFrame def={INFO} players={pair} game={game} pieceFor={pieceFor} onExit={onExit}>
+    <TurnGameFrame def={INFO} players={pair} game={game} pieceFor={pieceFor} onExit={onExit} actions={action}>
       <Board
         state={game.state}
         winLine={winningLine(game.state)}
-        over={game.outcome !== null}
-        onPlay={(idx) => {
-          if (game.play(idx)) playSound('place');
-        }}
+        over={over}
+        boardRef={boardRef}
+        pending={pending}
+        pendingVariant={game.current === 0 ? 'black' : 'pink'}
+        onPlay={tap}
       />
     </TurnGameFrame>
   );

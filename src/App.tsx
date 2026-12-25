@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { AppDataProvider } from './core/AppDataContext';
+import { useLayout } from './core/layout';
 import { ErrorBoundary } from './shell/ErrorBoundary';
 import { GamePage } from './shell/GamePage';
 import { HomePage } from './shell/HomePage';
@@ -25,6 +26,7 @@ function Shell() {
 }
 
 export default function App() {
+  useLayout(); // 모든 화면의 CSS가 보는 data-layout을 <html>에 적어 둔다
   return (
     <ErrorBoundary>
       <AppDataProvider>

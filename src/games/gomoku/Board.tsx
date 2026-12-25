@@ -1,4 +1,4 @@
-import type { CSSProperties, JSX } from 'react';
+import type { CSSProperties, JSX, Ref } from 'react';
 import { PigFace } from '../../art/PigFace';
 import { SIZE, type GomokuState } from './rules';
 import './board.css';
@@ -56,18 +56,24 @@ export function Board({
   winLine,
   over,
   cover,
+  boardRef,
+  pending = null,
+  pendingVariant,
   onPlay,
 }: {
   state: GomokuState;
   winLine: readonly number[] | null;
   over: boolean;
   cover?: Cover; // 없으면 돌 색을 그대로 보여 준다
+  boardRef?: Ref<HTMLDivElement>;
+  pending?: number | null; // 고르기만 하고 아직 놓지 않은 자리(두 번에 놓기)
+  pendingVariant?: 'black' | 'pink' | 'sky'; // 그 자리에 흐리게 보일 돼지
   onPlay: (idx: number) => void;
 }): JSX.Element {
   const win = new Set(winLine ?? []);
   return (
     <div className="gomoku">
-      <div className="gomoku-board">
+      <div className="gomoku-board" ref={boardRef}>
         <GridLines />
         <div className="gomoku-board__cells" role="group" aria-label="오목판">
           {state.board.map((cell, idx) => {
@@ -75,7 +81,7 @@ export function Board({
             const col = (idx % SIZE) + 1;
             const blocked = over || cell !== null;
             const hidden = cover?.kind === 'hidden';
-            const label = `${row}행 ${col}열${cell === null ? '' : `, ${hidden ? '하늘 돼지' : NAMES[cell]}`}`;
+            const label = `${row}행 ${col}열${cell === null ? (idx === pending ? ', 고른 자리' : '') : `, ${hidden ? '하늘 돼지' : NAMES[cell]}`}`;
             const classes = ['gomoku-cell'];
             if (win.has(idx)) classes.push('gomoku-cell--win');
             return (
@@ -109,6 +115,11 @@ export function Board({
                         <PigFace variant="sky" size={40} />
                       </span>
                     )}
+                  </span>
+                )}
+                {idx === pending && cell === null && (
+                  <span className="gomoku-cell__pending" aria-hidden="true">
+                    <PigFace variant={pendingVariant ?? 'sky'} size={40} />
                   </span>
                 )}
                 {idx === state.last && <Heart />}

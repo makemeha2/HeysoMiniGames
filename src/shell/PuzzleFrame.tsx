@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState, type JSX, type ReactNode } from 'react';
 import { useAppData } from '../core/AppDataContext';
 import { formatElapsed } from '../core/time';
+import { useLayout } from '../core/layout';
 import type { GameDefinition } from '../core/types';
 import type { PuzzleGame } from '../core/usePuzzleGame';
 import { useSound } from '../core/useSound';
 import { ConfirmDialog } from './ConfirmDialog';
 import { FrameIcon } from './FrameIcon';
+import { FrameActionButton, FrameMenu, FrameMenuButton, type FrameAction } from './FrameMenu';
 import { PuzzleResult } from './PuzzleResult';
 import { RulesDialog } from './RulesDialog';
 import { useHotkeys } from './useHotkeys';
 import './TurnGameFrame.css';
 import './PuzzleFrame.css';
 
-type OpenDialog = 'newGame' | 'rules' | null;
+type OpenDialog = 'newGame' | 'rules' | 'menu' | null;
 
 const RESULT_DELAY_MS = 1000;
 
@@ -32,7 +34,7 @@ export function PuzzleFrame({
   onSetup,
   children,
 }: {
-  def: Pick<GameDefinition, 'name' | 'rulesHelp' | 'RulesPicture'>;
+  def: Pick<GameDefinition, 'name' | 'rulesHelp' | 'keysHelp' | 'RulesPicture'>;
   subtitle: string;
   game: PuzzleGame<unknown, unknown, unknown>;
   tools?: ReactNode;
@@ -45,6 +47,7 @@ export function PuzzleFrame({
 }): JSX.Element {
   const { data } = useAppData();
   const [dialog, setDialog] = useState<OpenDialog>(null);
+  const { mode, phone } = useLayout();
   const close = () => setDialog(null);
   const { solved, paused } = game;
 
@@ -89,6 +92,13 @@ export function PuzzleFrame({
   // 다 푼 판은 이미 기록됐으니 새 판을 바로 시작한다
   const askNewGame = () => (solved ? game.newGame() : setDialog('newGame'));
 
+  // 폰에서는 ☰ 메뉴에 들어가는 버튼들
+  const more: FrameAction[] = [
+    { icon: 'restart', label: '새 판', onClick: askNewGame },
+    { icon: 'rules', label: '규칙', keys: 'F1', onClick: () => setDialog('rules') },
+    { icon: 'home', label: '홈', keys: 'Escape', onClick: onExit },
+  ];
+
   return (
     <div className="frame">
       <header className="frame-bar puzzle-bar">
@@ -124,19 +134,9 @@ export function PuzzleFrame({
               <span>일시정지</span>
             </button>
           )}
-          <button type="button" className="frame-btn" onClick={askNewGame}>
-            <FrameIcon name="restart" />
-            <span>새 판</span>
-          </button>
-          <button type="button" className="frame-btn" aria-keyshortcuts="F1" onClick={() => setDialog('rules')}>
-            <FrameIcon name="rules" />
-            <span>규칙</span>
-          </button>
-          <button type="button" className="frame-btn" aria-keyshortcuts="Escape" onClick={onExit}>
-            <FrameIcon name="home" />
-            <span>홈</span>
-          </button>
+          {!phone && more.map((a) => <FrameActionButton key={a.label} {...a} />)}
         </nav>
+        {phone && <FrameMenuButton onClick={() => setDialog('menu')} />}
       </header>
 
       <main className="frame-board puzzle-main">
@@ -164,7 +164,12 @@ export function PuzzleFrame({
             </div>
             {side && <aside className="puzzle-play__side">{side}</aside>}
           </div>
-          {!paused && below && <div className="puzzle-play__below">{below}</div>}
+          {/* 폰·태블릿에서는 쉬는 동안에도 자리를 지켜서 판 크기가 흔들리지 않게 한다 */}
+          {below && (!paused || mode !== 'desktop') && (
+            <div className={`puzzle-play__below${paused ? ' puzzle-play__grid--hidden' : ''}`} inert={paused}>
+              {below}
+            </div>
+          )}
         </div>
 
         {showCard && game.result && (
@@ -186,10 +191,12 @@ export function PuzzleFrame({
           onClose={close}
         />
       )}
+      {dialog === 'menu' && <FrameMenu actions={more} onClose={close} />}
       {dialog === 'rules' && (
         <RulesDialog
           name={def.name}
           rulesHelp={def.rulesHelp}
+          keysHelp={def.keysHelp}
           picture={def.RulesPicture && <def.RulesPicture />}
           onClose={close}
         />

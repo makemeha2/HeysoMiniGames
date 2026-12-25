@@ -1,4 +1,4 @@
-import { useState, type JSX } from 'react';
+import { useState, type CSSProperties, type JSX } from 'react';
 import { PigFace } from '../art/PigFace';
 import { useAppData } from '../core/AppDataContext';
 import type { Profile } from '../core/types';
@@ -32,7 +32,7 @@ export function PlayerPicker({
 
   return (
     <div className="picker">
-      <div className="picker__slots" style={{ gridTemplateColumns: `repeat(${count}, 1fr)` }}>
+      <div className="picker__slots" style={{ '--count': count } as CSSProperties}>
         {labels.map((label, slot) => (
           <div
             key={label}

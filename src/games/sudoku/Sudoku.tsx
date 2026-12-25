@@ -27,12 +27,13 @@ export const SUDOKU_NAME = '스도쿠';
 export const SUDOKU_RULES_HELP =
   '가로줄, 세로줄, 굵은 선으로 묶인 상자 안에 숫자가 한 번씩만 들어가도록 빈칸을 채워요.\n\n' +
   '메모 버튼을 켜면 숫자를 쓰는 대신 그 칸에 들어갈 것 같은 숫자를 작게 적어 둘 수 있어요. 숫자를 쓰면 같은 줄과 상자에 적어 둔 그 숫자 메모는 저절로 지워져요.\n\n' +
-  '막히면 힌트를 눌러요. 돼지가 이유와 함께 한 칸을 알려 줘요. 틀린 숫자가 있으면 그 칸을 먼저 짚어 줘요. 9×9에서 힌트를 쓴 판은 최고 기록에 들어가지 않아요.\n\n' +
-  '방향키 이동 · 숫자키 쓰기 · Backspace 지우기 · N 메모';
+  '막히면 힌트를 눌러요. 돼지가 이유와 함께 한 칸을 알려 줘요. 틀린 숫자가 있으면 그 칸을 먼저 짚어 줘요. 9×9에서 힌트를 쓴 판은 최고 기록에 들어가지 않아요.';
+export const SUDOKU_KEYS_HELP = '방향키 이동 · 숫자키 쓰기 · Backspace 지우기 · N 메모';
 
-const INFO: Pick<GameDefinition, 'name' | 'rulesHelp' | 'RulesPicture'> = {
+const INFO: Pick<GameDefinition, 'name' | 'rulesHelp' | 'keysHelp' | 'RulesPicture'> = {
   name: SUDOKU_NAME,
   rulesHelp: SUDOKU_RULES_HELP,
+  keysHelp: SUDOKU_KEYS_HELP,
   RulesPicture,
 };
 

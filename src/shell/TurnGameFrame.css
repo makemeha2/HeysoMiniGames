@@ -163,8 +163,10 @@
   border-radius: 18px;
 }
 
-.frame-btn:not(:disabled):hover {
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .frame-btn:not(:disabled):hover {
+    transform: translateY(-2px);
+  }
 }
 
 .frame-btn:not(:disabled):active {
@@ -338,21 +340,320 @@
 
 /* 좁은 창: 버튼을 글자만 남겨 플레이어 이름 자리를 지킨다 */
 @media (max-width: 1200px) {
-  .frame-bar {
-    gap: 10px;
-    padding: 8px 10px;
+  :root:not([data-layout]) {
+    .frame-bar {
+      gap: 10px;
+      padding: 8px 10px;
+    }
+
+    .frame-bar__buttons {
+      gap: 6px;
+    }
+
+    .frame-bar__buttons .frame-btn {
+      padding: 8px 9px;
+      font-size: 1.05rem;
+    }
+
+    .frame-bar__buttons .frame-btn svg {
+      display: none;
+    }
+  }
+}
+
+/* ── 폰·태블릿 ───────────────────────────────
+   틀이 이름 붙은 자리를 나눠 준다: title, menu, players, board, info(안내·점수), extra와 bar(그 밖), nav(버튼).
+   상단바와 판 자리는 상자를 없애서(display: contents) 안의 것들이 제자리로 간다.
+   게임은 겉껍질을 display: contents로 두고 안내에 grid-area: info만 적으면 된다. 아무것도 안 하면 통째로 판 자리에 놓인다. */
+[data-layout] {
+  .frame {
+    position: relative;
+    display: grid;
+    gap: 8px 12px;
+    height: 100dvh;
+    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+      max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    overflow: hidden;
+  }
+
+  .frame-bar,
+  .frame-board {
+    display: contents;
+  }
+
+  .frame-board > * {
+    grid-area: board;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .frame-bar__title {
+    grid-area: title;
+    justify-self: start;
+    align-self: center;
+    font-size: 1.6rem;
+  }
+
+  .frame-menu-btn {
+    grid-area: menu;
+    width: 48px;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .frame-players {
+    grid-area: players;
+    gap: 8px;
+  }
+
+  .frame-player {
+    flex: 1;
+    max-width: 320px;
+  }
+
+  .frame-player__name {
+    flex: 1;
+    max-width: none;
   }
 
   .frame-bar__buttons {
+    flex-wrap: wrap;
+    grid-area: nav;
+    justify-content: center;
+  }
+
+  .frame-bar__buttons:empty {
+    display: none;
+  }
+
+  .frame-btn {
+    min-height: 46px;
+  }
+
+  /* 결과 화면은 틀 전체를 덮는다. 낮은 화면에서는 카드 안을 굴린다 */
+  .frame-result {
+    z-index: 10;
+    grid-area: auto;
+    padding: 10px;
+    border-radius: 0;
+  }
+
+  .frame-result__card {
+    max-width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+  }
+
+  .frame-dialog {
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+}
+
+[data-layout='stack'] .frame {
+  grid-template-areas:
+    'title menu'
+    'players players'
+    'board board'
+    'info info'
+    'extra extra'
+    'bar bar'
+    'nav nav';
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+[data-layout='side'] {
+  .frame {
+    grid-template-areas:
+      'board title menu'
+      'board players players'
+      'board info info'
+      'board extra extra'
+      'board bar bar'
+      'board nav nav';
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 250px) 48px;
+  }
+
+  .frame-players {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .frame-player {
+    max-width: none;
+  }
+
+  .frame-bar__buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+[data-phone] {
+  .frame-bar__title {
+    padding: 2px 14px;
+    font-size: 1.35rem;
+  }
+
+  .frame-player {
     gap: 6px;
+    padding: 2px 8px 2px 3px;
+  }
+
+  .frame-player__piece {
+    width: 36px;
+    height: 36px;
+  }
+
+  .frame-player__piece > * {
+    max-width: 32px;
+    max-height: 32px;
+  }
+
+  .frame-player__name {
+    font-size: 1.1rem;
+  }
+
+  /* 이름 자리를 지키려고 테두리 위에 걸친다 */
+  .frame-player {
+    position: relative;
+  }
+
+  .frame-player__turn {
+    position: absolute;
+    top: -9px;
+    right: 8px;
+    padding: 1px 7px;
+    font-size: 0.8rem;
+  }
+
+  /* 엄지로 누르는 아래 버튼: 그림 아래에 글자 */
+  .frame-bar__buttons {
+    display: flex;
+    flex-wrap: nowrap;
   }
 
   .frame-bar__buttons .frame-btn {
-    padding: 8px 9px;
-    font-size: 1.05rem;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 4px;
+    font-size: 0.95rem;
   }
 
-  .frame-bar__buttons .frame-btn svg {
-    display: none;
+  .frame-result__card {
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .frame-result__title {
+    font-size: 1.9rem;
+  }
+
+  .frame-result__detail {
+    font-size: 1.1rem;
+  }
+
+  .frame-result__actions {
+    gap: 10px;
+  }
+
+  .frame-btn--big {
+    padding: 8px 14px;
+    font-size: 1.15rem;
+  }
+
+  .frame-dialog {
+    max-width: calc(100vw - 24px);
+    padding: 18px;
+  }
+
+  .frame-dialog__title {
+    font-size: 1.5rem;
+  }
+
+  .frame-dialog__message {
+    font-size: 1.25rem;
+    word-break: keep-all;
+  }
+
+  .frame-rules__body p {
+    font-size: 1.1rem;
+  }
+
+  .frame-rules__picture svg {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* 가로로 든 폰은 낮아서, 두 사람을 나란히 두고 안내에 높이를 남긴다 */
+[data-phone][data-layout='side'] {
+  .frame {
+    gap: 6px 12px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 262px) 48px;
+  }
+
+  .frame-players {
+    flex-direction: row;
+  }
+
+  .frame-player__name {
+    font-size: 1rem;
+  }
+}
+
+/* 메뉴 버튼이 없는 태블릿은 제목이 그 자리까지 쓴다 */
+[data-layout]:not([data-phone]) .frame-bar > :first-child {
+  grid-column-end: -1;
+}
+
+/* ── 폰의 ☰ 메뉴: 아래에서 올라오는 창 ── */
+.frame-menu {
+  width: min(480px, 100%);
+  max-width: none;
+  max-height: 100dvh;
+  margin: auto auto 0;
+  padding: 0;
+  overflow-y: auto;
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--cream);
+  border: 4px solid var(--pink);
+  border-bottom: 0;
+  border-radius: 24px 24px 0 0;
+  animation: frame-sheet 0.2s ease-out;
+}
+
+.frame-menu::backdrop {
+  background: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+
+.frame-menu__list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
+}
+
+.frame-menu .frame-btn {
+  min-height: 54px;
+  font-size: 1.2rem;
+}
+
+@keyframes frame-sheet {
+  from {
+    transform: translateY(40%);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame-menu {
+    animation: none;
   }
 }

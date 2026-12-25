@@ -609,27 +609,6 @@
   }
 }
 
-/* 좁은 창에서는 점수를 판 위로 올린다 */
-@media (max-width: 900px) {
-  .wallgo {
-    flex-direction: column;
-  }
-
-  .wallgo-info {
-    flex-flow: row wrap;
-    align-items: center;
-    width: auto;
-  }
-
-  .wallgo-score {
-    flex-direction: row;
-  }
-
-  .wallgo-notice {
-    min-height: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .wallgo-pig,
   .wallgo-pig .wallgo-pig__body,
@@ -643,4 +622,118 @@
   .wallgo-wall--crumble {
     display: none;
   }
+}
+
+/* ── 폰·태블릿 ── */
+[data-layout] {
+  .wallgo {
+    display: contents;
+  }
+
+  .wallgo-info {
+    grid-area: info;
+    gap: 8px;
+    width: auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .wallgo-area {
+    grid-area: board;
+  }
+}
+
+[data-layout='stack'] {
+  .wallgo-score {
+    flex-direction: row;
+  }
+
+  .wallgo-score__item {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .wallgo-notice {
+    min-height: 3.4em;
+  }
+}
+
+[data-phone] {
+  .wallgo-score {
+    gap: 8px;
+  }
+
+  .wallgo-score__item {
+    padding: 2px 10px;
+    border-width: 3px;
+    border-radius: 12px;
+  }
+
+  .wallgo-score__name {
+    font-size: 1rem;
+  }
+
+  .wallgo-score__count {
+    font-size: 1.5rem;
+  }
+
+  .wallgo-notice {
+    min-height: 3em;
+    padding: 4px 10px;
+    font-size: 1rem;
+    line-height: 1.3;
+    border-radius: 14px;
+  }
+}
+
+[data-phone] .wallgo-score__wall {
+  height: 26px;
+}
+
+[data-phone][data-layout='side'] .wallgo-score {
+  flex-direction: row;
+}
+
+[data-phone][data-layout='side'] .wallgo-score__item {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 폰은 칸이 작아서, 벽 고르는 창을 칸 비율 대신 손가락에 맞는 크기로 판 한가운데에 띄운다 */
+[data-phone] {
+  .wallgo-popup {
+    top: 50% !important;
+    left: 50% !important;
+    gap: 8px;
+    width: 210px !important;
+    height: 262px !important;
+    padding: 6px;
+    translate: -50% -50%;
+  }
+
+  .wallgo-side--up,
+  .wallgo-side--down {
+    height: 28%;
+  }
+
+  .wallgo-side--left,
+  .wallgo-side--right {
+    width: 28%;
+  }
+
+  .wallgo-popup__cancel {
+    min-height: 44px;
+  }
+}
+
+/* 망치는 크게, 누르는 자리는 그보다 조금 더 넓게 */
+[data-phone] .wallgo-hammer {
+  width: 30px;
+  height: 30px;
+}
+
+[data-phone] .wallgo-hammer::after {
+  position: absolute;
+  inset: -9px;
+  content: '';
 }

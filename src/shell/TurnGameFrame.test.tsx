@@ -10,7 +10,7 @@ vi.mock('../core/useSound', () => ({ useSound: () => sound.play }));
 
 const MOM: Profile = { id: 'a', name: '엄마', color: '#E5779F' };
 const KID: Profile = { id: 'b', name: '아이', color: '#7FB8D8' };
-const DEF = { name: '오목', rulesHelp: '다섯 개를 먼저 잇는 사람이 이겨요.\n\n가로, 세로, 대각선 모두 돼요.' };
+const DEF = { name: '오목', rulesHelp: '다섯 개를 먼저 잇는 사람이 이겨요.\n\n가로, 세로, 대각선 모두 돼요.', keysHelp: '화살표로 옮겨요' };
 
 function fakeGame(over: Partial<TurnGame<unknown, unknown>> = {}): TurnGame<unknown, unknown> {
   return {
