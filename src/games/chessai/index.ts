@@ -1,6 +1,7 @@
 import type { GameDefinition } from '../../core/types';
 import chess from '../chess/index';
 import { RulesPicture } from '../chess/RulesPicture';
+import { CHESS_KEYS_HELP } from '../chess/Chess';
 import { ChessAi, ChessAiIcon, CHESSAI_ID, CHESSAI_NAME, CHESSAI_RULES_HELP } from './ChessAi';
 import { LEVELS } from './levels';
 
@@ -30,6 +31,7 @@ const chessai: GameDefinition = {
     ...(chess.options ?? []), // 갈 수 있는 칸, 위험 알림
   ],
   rulesHelp: CHESSAI_RULES_HELP,
+  keysHelp: CHESS_KEYS_HELP,
   RulesPicture,
   Icon: ChessAiIcon,
   Component: ChessAi,

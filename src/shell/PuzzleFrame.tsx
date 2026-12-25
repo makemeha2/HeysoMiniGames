@@ -34,7 +34,7 @@ export function PuzzleFrame({
   onSetup,
   children,
 }: {
-  def: Pick<GameDefinition, 'name' | 'rulesHelp' | 'RulesPicture'>;
+  def: Pick<GameDefinition, 'name' | 'rulesHelp' | 'keysHelp' | 'RulesPicture'>;
   subtitle: string;
   game: PuzzleGame<unknown, unknown, unknown>;
   tools?: ReactNode;
@@ -196,6 +196,7 @@ export function PuzzleFrame({
         <RulesDialog
           name={def.name}
           rulesHelp={def.rulesHelp}
+          keysHelp={def.keysHelp}
           picture={def.RulesPicture && <def.RulesPicture />}
           onClose={close}
         />

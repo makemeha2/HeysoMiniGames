@@ -304,7 +304,7 @@ describe('스도쿠 화면', () => {
         },
       ],
     });
-    expect(def?.rulesHelp).toContain('방향키 이동 · 숫자키 쓰기 · Backspace 지우기 · N 메모');
+    expect(def?.keysHelp).toContain('방향키 이동 · 숫자키 쓰기 · Backspace 지우기 · N 메모');
     expect(def?.RulesPicture).toBeDefined();
   });
 });

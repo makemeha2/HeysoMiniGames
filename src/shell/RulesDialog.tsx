@@ -9,12 +9,14 @@ import { FrameIcon } from './FrameIcon';
 export function RulesDialog({
   name,
   rulesHelp,
+  keysHelp,
   picture,
   canUndo = true,
   onClose,
 }: {
   name: string;
   rulesHelp: string;
+  keysHelp?: string;
   picture?: ReactNode;
   canUndo?: boolean; // 되돌리기가 없는 게임이면 단축키 안내에서 뺀다
   onClose: () => void;
@@ -44,6 +46,7 @@ export function RulesDialog({
         {paragraphs.map((p) => (
           <p key={p}>{p}</p>
         ))}
+        {keysHelp && mode === 'desktop' && <p>{keysHelp}</p>}
       </div>
       {picture && <div className="frame-rules__picture">{picture}</div>}
       {mode === 'desktop' && (

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type JSX } from 'react';
 import { PigFace } from '../../art/PigFace';
 import type { GameDefinition, GameProps, PlayerIndex, Profile } from '../../core/types';
+import { useLayout } from '../../core/layout';
 import { useSound } from '../../core/useSound';
 import { useTurnGame } from '../../core/useTurnGame';
 import { TurnGameFrame } from '../../shell/TurnGameFrame';
@@ -49,6 +50,7 @@ export function WallGo({ players, options, onExit, onSetup }: GameProps): JSX.El
   const colors = wallHexes(options.wall0, options.wall1);
   const game = useTurnGame({ gameId: 'wallgo', rules, players: pair, allowUndo: true, options });
   const playSound = useSound();
+  const { phone } = useLayout();
   const { state, play } = game;
   const over = game.outcome !== null;
   const placing = state.pigs[0].length + state.pigs[1].length < pigCount * 2;
@@ -130,6 +132,26 @@ export function WallGo({ players, options, onExit, onSetup }: GameProps): JSX.El
   // 건너뛰면 남은 칸까지 한꺼번에 채워진다
   const winner = counting.done && game.outcome?.kind === 'win' ? game.outcome.winner : null;
 
+  // 폰에서는 판 자리를 지키려고 두 버튼을 아래 버튼 줄에 둔다
+  const breakButton = options.break === '1' && !over && !placing && (
+    <button
+      type="button"
+      className="frame-btn wallgo-break"
+      aria-pressed={pick?.breaking ?? false}
+      disabled={!pick || breakable.length === 0}
+      onClick={() => pick && setPick({ ...pick, breaking: !pick.breaking, broken: null, to: null })}
+    >
+      <HammerIcon />
+      <span>벽 부수기 ({state.breaks[state.turn]}번 남음)</span>
+    </button>
+  );
+
+  const skipButton = naturalEnd && !counting.done && (
+    <button type="button" className="frame-btn" onClick={counting.skip}>
+      건너뛰기
+    </button>
+  );
+
   return (
     <TurnGameFrame
       def={INFO}
@@ -140,6 +162,7 @@ export function WallGo({ players, options, onExit, onSetup }: GameProps): JSX.El
       onSetup={onSetup}
       resultReady={!naturalEnd || counting.done}
       resultDetail={naturalEnd ? explainResult(state, names) : undefined}
+      actions={phone && (skipButton || breakButton)}
     >
       <div className="wallgo">
         <aside className="wallgo-info">
@@ -163,23 +186,8 @@ export function WallGo({ players, options, onExit, onSetup }: GameProps): JSX.El
           <p className="wallgo-notice" role="status">
             {notice}
           </p>
-          {naturalEnd && !counting.done && (
-            <button type="button" className="frame-btn" onClick={counting.skip}>
-              건너뛰기
-            </button>
-          )}
-          {options.break === '1' && !over && !placing && (
-            <button
-              type="button"
-              className="frame-btn wallgo-break"
-              aria-pressed={pick?.breaking ?? false}
-              disabled={!pick || breakable.length === 0}
-              onClick={() => pick && setPick({ ...pick, breaking: !pick.breaking, broken: null, to: null })}
-            >
-              <HammerIcon />
-              <span>벽 부수기 ({state.breaks[state.turn]}번 남음)</span>
-            </button>
-          )}
+          {!phone && skipButton}
+          {!phone && breakButton}
         </aside>
         <div className="wallgo-area">
           <Board

@@ -61,6 +61,7 @@ export interface GameDefinition {
   order: number; // 홈 화면 정렬용
   description: string; // 한 줄 소개
   rulesHelp: string; // 규칙 설명(문단은 빈 줄로 구분)
+  keysHelp?: string; // 키보드 조작 안내. 데스크톱 배치의 규칙 창에서만 마지막 문단으로 보인다
   Icon: ComponentType<{ size: number }>;
   options?: OptionSpec[];
   seatLabels?: [string, string]; // 플레이어 고르기의 자리 이름. 없으면 '흑(먼저)', '백'

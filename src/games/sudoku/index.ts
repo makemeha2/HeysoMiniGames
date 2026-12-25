@@ -1,7 +1,7 @@
 import type { GameDefinition } from '../../core/types';
 import { LEVEL_ORDER, LEVELS } from './levels';
 import { RulesPicture } from './RulesPicture';
-import { SUDOKU_NAME, SUDOKU_RULES_HELP, Sudoku, SudokuIcon } from './Sudoku';
+import { SUDOKU_NAME, SUDOKU_KEYS_HELP, SUDOKU_RULES_HELP, Sudoku, SudokuIcon } from './Sudoku';
 
 const sudoku: GameDefinition = {
   id: 'sudoku',
@@ -19,6 +19,7 @@ const sudoku: GameDefinition = {
     },
   ],
   rulesHelp: SUDOKU_RULES_HELP,
+  keysHelp: SUDOKU_KEYS_HELP,
   RulesPicture,
   Icon: SudokuIcon,
   Component: Sudoku,

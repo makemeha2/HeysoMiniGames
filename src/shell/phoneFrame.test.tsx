@@ -24,7 +24,7 @@ function setup() {
   const onExit = vi.fn();
   render(
     <TurnGameFrame
-      def={{ name: '오목', rulesHelp: '다섯 개' }}
+      def={{ name: '오목', rulesHelp: '다섯 개', keysHelp: '화살표로 옮겨요' }}
       players={[
         { id: 'a', name: '엄마', color: '#E5779F' },
         { id: 'b', name: '아이', color: '#7FB8D8' },
@@ -66,5 +66,5 @@ it('폰의 규칙 창에는 단축키 안내가 없다', async () => {
   await user.click(screen.getByRole('button', { name: '메뉴' }));
   await user.click(screen.getByRole('button', { name: '규칙' }));
   expect(screen.getByRole('dialog')).toHaveTextContent('다섯 개');
-  expect(screen.queryByText(/단축키/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/단축키|화살표/)).not.toBeInTheDocument();
 });

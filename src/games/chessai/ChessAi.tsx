@@ -3,7 +3,7 @@ import { levelStatsKey } from '../../core/profiles';
 import { COMPUTER_ID, type GameDefinition, type GameProps, type PlayerIndex, type Profile } from '../../core/types';
 import { useSound } from '../../core/useSound';
 import { useTurnGame } from '../../core/useTurnGame';
-import { CHESS_RULES_HELP } from '../chess/Chess';
+import { CHESS_KEYS_HELP, CHESS_RULES_HELP } from '../chess/Chess';
 import { ChessPiece } from '../chess/ChessPiece';
 import { ChessTable } from '../chess/ChessTable';
 import { RulesPicture } from '../chess/RulesPicture';
@@ -19,9 +19,10 @@ export const CHESSAI_RULES_HELP =
   '되돌리기를 누르면 컴퓨터가 둔 수와 내가 둔 수를 함께 되돌려요.\n\n' +
   CHESS_RULES_HELP;
 
-const INFO: Pick<GameDefinition, 'name' | 'rulesHelp' | 'RulesPicture'> = {
+const INFO: Pick<GameDefinition, 'name' | 'rulesHelp' | 'keysHelp' | 'RulesPicture'> = {
   name: CHESSAI_NAME,
   rulesHelp: CHESSAI_RULES_HELP,
+  keysHelp: CHESS_KEYS_HELP,
   RulesPicture,
 };
 

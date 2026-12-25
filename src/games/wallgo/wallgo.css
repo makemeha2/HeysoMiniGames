@@ -725,3 +725,15 @@
     min-height: 44px;
   }
 }
+
+/* 망치는 크게, 누르는 자리는 그보다 조금 더 넓게 */
+[data-phone] .wallgo-hammer {
+  width: 30px;
+  height: 30px;
+}
+
+[data-phone] .wallgo-hammer::after {
+  position: absolute;
+  inset: -9px;
+  content: '';
+}
